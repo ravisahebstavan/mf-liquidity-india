@@ -1,0 +1,11 @@
+{
+  "source": "NSE shareholding pattern",
+  "status": "BLOCKED",
+  "reason": "NSE requires browser-like session with JS cookies",
+  "alternatives": [
+    "Tijori Finance",
+    "Value Research",
+    "Trendlyne",
+    "Manual CSV upload"
+  ]
+}
