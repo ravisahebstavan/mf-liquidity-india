@@ -1,0 +1,11 @@
+metric,"Pre-COVID
+(May 2019 – Jun 2020)","Post-COVID
+(Jul 2020 – Jul 2025)"
+Months,14,61
+Mean flow,"6,492","16,134"
+Median flow,"6,411","15,536"
+Std dev,"3,184","13,876"
+Min,241,"-12,917"
+Max,"11,723","42,702"
+% negative,0,13
+Total inflow,"90,888","984,198"

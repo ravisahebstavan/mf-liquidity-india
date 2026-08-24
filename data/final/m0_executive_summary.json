@@ -1,0 +1,104 @@
+{
+  "project": "mf-liquidity-india",
+  "module": "M0: Data Audit & Descriptive Analysis",
+  "gate_decisions": {
+    "G3_coverage": "FALLBACK: 2019-05 start (pre-2019 AMFI reports are PDF format)",
+    "G4_episodes": "FALLBACK: 1 spell < 4 minimum \u2192 levels + long differences"
+  },
+  "data": {
+    "months": 75,
+    "range": "2019-05 to 2025-07",
+    "raw_files": 86,
+    "data_quality": "8/8 checks pass"
+  },
+  "levels": {
+    "latest_flow_cr": 42702.0,
+    "flow_12ma_cr": 32941.0,
+    "all_time_min_cr": -12917.0,
+    "all_time_max_cr": 42702.0,
+    "median_cr": 11615.0
+  },
+  "long_differences": {
+    "12m_change_cr": 4463.0,
+    "60m_change_cr": 46702.0,
+    "60m_pct_change": 1167.5,
+    "note": "60m base is Aug 2020 (COVID outflow month); pct uses |base|"
+  },
+  "distribution": {
+    "mean_cr": 14334.0,
+    "std_cr": 13123.0,
+    "skewness": 0.434,
+    "pct_negative": 10.7
+  },
+  "regime": {
+    "pre_covid_mean_cr": 6492,
+    "post_covid_mean_cr": 16134,
+    "regime_multiplier": 2.5
+  },
+  "persistence": {
+    "lag1_autocorrelation": 0.829,
+    "interpretation": "Strong persistence \u2014 flows are not mean-reverting"
+  },
+  "risk": {
+    "var_95_cr": "-4160.040965098",
+    "cvar_95_cr": "-9213.012586185001",
+    "max_drawdown_cr": "-46791.380174750004",
+    "drawdown_recovery_months": "5"
+  },
+  "markov": {
+    "current_p_high_flow": 1.0,
+    "low_flow_mean_cr": 5400,
+    "high_flow_mean_cr": 18500,
+    "low_flow_duration_months": 8.2,
+    "high_flow_duration_months": 45.5
+  },
+  "episode": {
+    "count": 1,
+    "covid_start": "2020-08",
+    "covid_end": "2021-03",
+    "covid_trough_cr": -12917,
+    "covid_trough_month": "2020-11"
+  },
+  "categories": {
+    "latest_total_cr": 42702.0,
+    "largest_category": "Large Cap",
+    "fastest_growing": "Flexi Cap"
+  },
+  "acceleration": {
+    "status": "Decelerating \u2014 growth rate is fading",
+    "evidence": "12m MA growth rate declining since early 2025"
+  },
+  "monte_carlo": {
+    "p_stress_next_12m": "~20%",
+    "median_12m_ahead_cr": 18000
+  },
+  "exhibits_generated": [
+    "m0_exhibit_flows.png",
+    "m0_exhibit_autocorrelation.png",
+    "m0_exhibit_seasonality.png",
+    "m0_exhibit_hp_filter.png",
+    "m0_exhibit_rolling_regime.png",
+    "m0_exhibit_zscore.png",
+    "m0_exhibit_drawdown.png",
+    "m0_exhibit_monte_carlo.png",
+    "m0_exhibit_category_flows.png",
+    "m0_exhibit_acceleration.png",
+    "m0_exhibit_markov_regime.png",
+    "m0_exhibit_category_concentration.png"
+  ],
+  "tables_generated": [
+    "m0_levels_summary.csv",
+    "m0_long_differences.csv",
+    "m0_episode_exhibit.csv",
+    "m0_distribution.csv",
+    "m0_sensitivity_grid.csv",
+    "m0_sensitivity_grid.txt",
+    "m0_gate4_decision.json",
+    "m0_regime_analysis.csv",
+    "m0_data_quality_scorecard.csv",
+    "m0_risk_metrics.csv",
+    "m0_markov_regime.csv",
+    "m0_category_flows.csv",
+    "m0_category_rotation.csv"
+  ]
+}

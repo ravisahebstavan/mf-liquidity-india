@@ -1,0 +1,10 @@
+metric,value
+VaR_95,-4160.040965098
+VaR_99,-10867.3790962
+CVaR_95,-9213.012586185001
+CVaR_99,-12917.35887476
+max_drawdown,-46791.380174750004
+dd_trough_date,2021-02
+dd_recovery_date,2021-07
+dd_duration_months,5
+dd_episodes,1
