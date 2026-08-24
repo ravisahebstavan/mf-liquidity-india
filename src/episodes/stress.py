@@ -43,7 +43,7 @@ def construct_episodes(
     # Threshold on available (non-NaN) windows only
     valid = full["roll"].dropna()
     thresh = valid.quantile(percentile / 100.0)
-    logger.info("Rolling-%d threshold (P%d): %.0f cr", window, percentile, thresh)
+    logger.info("Rolling-%d threshold (P%d): %.0f cr", window, percentile, float(thresh))
 
     # Explicit NaN policy
     full["S"] = np.where(

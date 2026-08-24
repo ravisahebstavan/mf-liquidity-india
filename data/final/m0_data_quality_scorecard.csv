@@ -1,0 +1,9 @@
+Check,Status,Detail
+Completeness (non-null rows),✓,75/75 rows non-null
+Uniqueness (no duplicate months),✓,0 duplicates
+Contiguity (no gap months),✓,0 gap months (2019-05 to 2025-07)
+Date range validity (no future dates),✓,Latest: 2025-07-01
+Source provenance (source_file column),✓,amfi_equity_flows_with_provenance.csv
+Format coverage (all 86 raw files exist),✓,86/86 files in data/raw/amfi/
+Extractor coverage (all files parsed),✓,86/86 parsed successfully
+Truncation (future months removed),✓,11 future months removed (2025-08 to 2026-06)

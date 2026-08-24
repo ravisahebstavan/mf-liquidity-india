@@ -13,7 +13,7 @@ def sensitivity_table(df: pd.DataFrame, **kwargs) -> str:
     """
     grid = _grid(df, **kwargs)
     lines = []
-    header = f"{'Window':>6}  " + "  ".join(f"{'P'+str(c):>6}" for c in grid.columns[1:])
+    header = f"{'Window':>6}  " + "  ".join(f"{str(c):>6}" for c in grid.columns[1:])
     lines.append(header)
     lines.append("-" * len(header))
     for _, row in grid.iterrows():
