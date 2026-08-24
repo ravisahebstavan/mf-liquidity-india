@@ -1,0 +1,7 @@
+{
+  "gate": "G4_spell_count",
+  "threshold": 4,
+  "actual": 1,
+  "decision": "FALLBACK: levels + long differences; episodes as descriptive exhibit",
+  "evidence": "Sensitivity grid: 1 spell at all windows>=3 and percentiles<=15"
+}

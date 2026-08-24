@@ -1,0 +1,12 @@
+metric,value,note
+latest_flow,42702.35,Jul 2025
+flow_3ma,28434.26,3-month trailing
+flow_12ma,32941.22,12-month trailing
+all_time_min,-12917.36,Nov 2020
+all_time_max,42702.35,Jul 2025
+median,11614.73,
+diff_12m,5589.39,+14.6% vs 12m
+diff_24m,35076.25,+173.3% vs 24m
+diff_36m,33804.01,+552.4% vs 36m
+diff_48m,20119.47,+232.1% vs 48m
+diff_60m,45183.01,+1129.7% vs 60m
