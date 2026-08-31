@@ -107,6 +107,10 @@ The project addresses the following questions:
 
 ## Project Structure
 
+Items marked `(planned)` are referenced by the research framework above but
+do not exist in the repo yet — most are blocked on sourcing real MF
+shareholding/ownership data (see `data/final/m1_nse_blocker_report.json`).
+
 ```text
 mf-liquidity-india/
 │
@@ -123,12 +127,12 @@ mf-liquidity-india/
 │   ├── data/
 │   │   ├── __init__.py
 │   │   ├── amfi_flows.py
-│   │   ├── nse_shareholding.py
-│   │   ├── yfinance_prices.py
-│   │   ├── free_float.py
-│   │   └── amc_matcher.py
+│   │   ├── nse_shareholding.py     (planned)
+│   │   ├── yfinance_prices.py      (planned)
+│   │   ├── free_float.py           (planned)
+│   │   └── amc_matcher.py          (planned)
 │   │
-│   ├── ownership/
+│   ├── ownership/                  (stubs — NotImplementedError, blocked on shareholding data)
 │   │   ├── __init__.py
 │   │   ├── footprint.py
 │   │   ├── concentration.py
@@ -155,11 +159,22 @@ mf-liquidity-india/
 │       └── logging.py
 │
 ├── notebooks/
-│   ├── 00_m0_audit.ipynb
-│   ├── 01_m1_pilot.ipynb
-│   └── 02_analysis.ipynb
+│   ├── 00_m0_audit.ipynb   — AMFI flow audit (complete)
+│   ├── 01_m1_pilot.ipynb   — Amihud pilot on a 10-stock universe (complete)
+│   └── 02_analysis.ipynb   (skeleton, blocked) — ownership footprint/concentration vs.
+│                             liquidity; blocked until real shareholding data is sourced
 │
-└── scripts/
+└── scripts/                (planned)
     ├── run_m0.py
     ├── run_m1.py
     └── run_full.py
+```
+
+### Data provenance notes
+
+- `data/final/indian_mf_liquidity_research_briefing.pptx` was assembled outside
+  the tracked pipeline — no notebook or script in this repo currently
+  regenerates it. Treat its figures as a manual snapshot, not reproducible
+  output, until a generating notebook/script is added.
+- All other files in `data/final/` are reproducible: `m0_*` comes from
+  `00_m0_audit.ipynb`, `m1_*` from `01_m1_pilot.ipynb`.
