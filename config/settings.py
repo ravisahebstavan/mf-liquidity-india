@@ -5,6 +5,7 @@ import datetime
 PROJECT_ROOT = Path(os.getcwd())
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw" / "amfi"
+SHAREHOLDING_DIR = DATA_DIR / "raw" / "shareholding"
 INTERIM_DIR = DATA_DIR / "interim"
 FINAL_DIR = DATA_DIR / "final"
 
