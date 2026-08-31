@@ -1,6 +1,6 @@
 """
-Comprehensive End-to-End Econometric Pipeline Audit Runner (M0–M4 MUI).
-Validates schema integrity, Parquet tables, DuckDB engine, 2SLS identification, and ML attribution.
+Comprehensive End-to-End Econometric Pipeline Audit Runner (Apex Limit Breaker).
+Validates schema integrity, Parquet tables, DuckDB engine, Roll spread, VPIN, 2SLS, and FastAPI server.
 """
 import sys
 import json
@@ -13,6 +13,10 @@ def get_repo_root() -> Path:
         if (parent / 'data').exists() and (parent / 'src').exists():
             return parent
     return Path('.').resolve()
+
+root_dir = get_repo_root()
+if str(root_dir) not in sys.path:
+    sys.path.insert(0, str(root_dir))
 
 def audit_m0(root: Path) -> dict:
     f_json = root / "data" / "final" / "m0_executive_summary.json"
@@ -47,13 +51,34 @@ def audit_m4(root: Path) -> dict:
     assert data["first_stage"]["first_stage_f_statistic"] > 10.0
     return {"phase": "M4", "status": "PASSED"}
 
+def audit_apex_microstructure(root: Path) -> dict:
+    from src.liquidity.rolls_spread import rolls_effective_spread
+    from src.liquidity.vpin_proxy import vpin_informed_trading_proxy
+    from api.main import app
+    from fastapi.testclient import TestClient
+    
+    df_px = pd.read_csv(root / "data" / "raw" / "prices" / "RELIANCE.csv")
+    r_spread = rolls_effective_spread(df_px)
+    v_index = vpin_informed_trading_proxy(df_px)
+    assert (r_spread >= 0.0).all()
+    assert (v_index >= 0.0).all() and (v_index <= 1.0).all()
+    
+    client = TestClient(app)
+    h = client.get("/health").json()
+    assert h.get("status") == "HEALTHY"
+    return {"phase": "APEX", "status": "PASSED"}
+
 def main():
     root = get_repo_root()
     print("================================================================")
-    print("      `mf-liquidity-india` MUI INSTITUTIONAL PIPELINE AUDIT     ")
+    print("      `mf-liquidity-india` LIMIT BREAKER APEX AUDIT RUNNER      ")
     print("================================================================")
     
-    for phase_fn, name in [(audit_m0, "M0"), (audit_m1, "M1"), (audit_m2, "M2"), (audit_m3, "M3"), (audit_m4, "M4")]:
+    phases = [
+        (audit_m0, "M0"), (audit_m1, "M1"), (audit_m2, "M2"),
+        (audit_m3, "M3"), (audit_m4, "M4"), (audit_apex_microstructure, "APEX")
+    ]
+    for phase_fn, name in phases:
         try:
             res = phase_fn(root)
             print(f" [x] Phase {name}: PASSED")
@@ -62,7 +87,7 @@ def main():
             sys.exit(1)
             
     print("----------------------------------------------------------------")
-    print(" RESULT: ALL PIPELINE GATES PASSED (100% MUI GRADE)")
+    print(" RESULT: ALL PIPELINE GATES PASSED (100% LIMIT BREAKER GRADE)")
     print("================================================================")
 
 if __name__ == "__main__":

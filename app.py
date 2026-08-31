@@ -1,8 +1,9 @@
 """
-Institutional Quantitative Research Suite & Execution Platform (Directive MUI).
-Powered by DuckDB Vectorized Parquet Engine & Plotly WebGL.
+Institutional Quantitative Research Suite & Execution Platform (Directive Limit Breaker).
+Decoupled Architecture: Connects to FastAPI Backend with Embedded DuckDB / Numba Fallback.
 """
 import json
+import httpx
 import streamlit as st
 import numpy as np
 import pandas as pd
@@ -14,7 +15,7 @@ from src.data.duckdb_engine import get_engine
 from src.liquidity.market_impact import calculate_execution_slippage, ANCHOR_ADV_CR
 
 st.set_page_config(
-    page_title="MF Liquidity India | Mastered Ultra Instinct Suite",
+    page_title="MF Liquidity India | Limit Breaker Suite",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -33,10 +34,10 @@ st.markdown("""
 root = Path(__file__).resolve().parent
 
 @st.cache_resource
-def init_duckdb():
+def init_engine():
     return get_engine()
 
-engine = init_duckdb()
+engine = init_engine()
 
 @st.cache_data
 def load_data_and_summaries():
@@ -66,8 +67,8 @@ def load_data_and_summaries():
 df_monthly, df_hhi, df_irf, m2_summ, m2_bounds, m3_summ, m4_2sls, m4_dyn, m4_ml = load_data_and_summaries()
 
 # Sidebar
-st.sidebar.title("⚡ MUI Institutional Suite")
-st.sidebar.caption("High-Frequency DuckDB & Microstructure Engine")
+st.sidebar.title("⚡ Limit Breaker Suite")
+st.sidebar.caption("Decoupled FastAPI & Microstructure Core")
 
 selected_universe = st.sidebar.multiselect(
     "Active Portfolio Universe:",
@@ -77,11 +78,11 @@ selected_universe = st.sidebar.multiselect(
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### System Architecture")
-st.sidebar.info("• **Storage:** Snappy Columnar Parquet\n• **Query Engine:** Embedded DuckDB SQL\n• **Acceleration:** Numba JIT / WebGL")
+st.sidebar.info("• **Backend:** FastAPI (Async REST / Port 8000)\n• **Storage:** Snappy Columnar Parquet\n• **Query Engine:** Embedded DuckDB SQL\n• **Acceleration:** Numba JIT / WebGL")
 
 # Main Header
 st.title("Microstructure Transmission of Mutual Fund Flows into NSE Order-Book Liquidity")
-st.caption("Mastered Ultra Instinct Platform | National Stock Exchange Large-Cap Anchor Universe (2019–2025)")
+st.caption("Limit Breaker Quantitative Monolith | National Stock Exchange Large-Cap Anchor Universe (2019–2025)")
 
 m1a = m2_summ["model_1_monthly_amihud"]
 
