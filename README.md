@@ -1,7 +1,7 @@
 # Microstructure Transmission of Mutual Fund Flows & Ownership into NSE Order-Book Liquidity (`mf-liquidity-india`)
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://mf-liquidity-india-73zjg3o745gdatj5fusrrw.streamlit.app/)
-[![CI Pipeline](https://img.shields.io/badge/CI%20Pipeline-11%2F11%20Gates%20Passed-success?logo=github-actions&logoColor=white)](https://github.com/ravisahebstavan/mf-liquidity-india)
+[![Streamlit Live HUD](https://img.shields.io/badge/Streamlit-Live%20HUD-ff4b4b?logo=streamlit&logoColor=white)](https://mf-liquidity-india-73zjg3o745gdatj5fusrrw.streamlit.app/)
+[![CI Pipeline](https://img.shields.io/badge/CI%20Pipeline-11%2F11%20Gates%20Passed-success?logo=githubactions&logoColor=white)](https://github.com/ravisahebstavan/mf-liquidity-india)
 [![Security Audit](https://img.shields.io/badge/Security-Zero--Trust%20Audit%20Passed-00f0ff?logo=shield&logoColor=white)](https://github.com/ravisahebstavan/mf-liquidity-india)
 [![Python Version](https://img.shields.io/badge/Python-3.11%20Locked-blue?logo=python&logoColor=white)](https://github.com/ravisahebstavan/mf-liquidity-india)
 [![Open In Colab: Phase M0](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ravisahebstavan/mf-liquidity-india/blob/main/notebooks/00_m0_audit.ipynb)
