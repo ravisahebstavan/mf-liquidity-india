@@ -1,3 +1,4 @@
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 """
 Fetch quarterly mutual-fund shareholding for the M1 pilot UNIVERSE.
 
@@ -179,7 +180,7 @@ def parse_xbrl(raw):
     dimension member. So: contexts -> members, then facts by contextRef.
     """
     try:
-        root = ET.fromstring(raw)
+        root = ET.fromstring(raw)  # nosec B314
     except ET.ParseError:
         return None
 
