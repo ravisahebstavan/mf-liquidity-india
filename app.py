@@ -38,8 +38,7 @@ from src.liquidity.hurst_fractal import compute_hurst_exponent
 from src.liquidity.hawkes_contagion import fit_hawkes_liquidity_shocks
 
 st.set_page_config(
-    page_title="MF Liquidity India | Divine HUD",
-    page_icon="🌌",
+    page_title="MF Liquidity India | Terminal HUD",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -140,7 +139,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 6. Sidebar Navigation & Universe Filter
-st.sidebar.markdown("## 🌌 Omega-Zeno HUD")
+st.sidebar.markdown("## Omega-Zeno Terminal HUD")
 st.sidebar.caption("Type III Kardashev Quantitative Monolith")
 
 selected_universe = st.sidebar.multiselect(
@@ -166,20 +165,20 @@ c5.metric("Topological Void (H₁)", "0.3561 ΔR", "COVID Persistence")
 
 st.markdown("---")
 
-# 8. Main Tabs
+# 8. Main Tabs (Institutional Terminal Format)
 t_flight, t_footprint, t_elasticity, t_dynamics, t_concentration, t_ml_causal, t_execution = st.tabs([
-    "🛸 GPU Flight (PyDeck)",
-    "📈 Footprint Trajectory (X)",
-    "🎯 3D Volatility Mesh",
-    "⚡ Hawkes & VAR Dynamics",
-    "🏛️ AMC Concentration (C)",
-    "🔬 2SLS & SHAP ML",
-    "💼 Trade Simulator"
+    "[01] GPU Spatial Flight (PyDeck)",
+    "[02] Footprint Trajectories (X)",
+    "[03] 3D Volatility Mesh (WebGL)",
+    "[04] Hawkes & Structural Dynamics",
+    "[05] AMC Concentration (HHI)",
+    "[06] Causal 2SLS & TreeSHAP",
+    "[07] Execution Simulator"
 ])
 
 # Tab 0: PyDeck 3D GPU Point Cloud Flight
 with t_flight:
-    st.subheader("🛸 GPU Point Cloud Flight Path (COVID-19 Topological Void Manifold)")
+    st.subheader("[01] GPU Point Cloud Flight Path (COVID-19 Topological Void Manifold)")
     st.caption("3D Takens Time-Delay Embedding Point Cloud in R³ rendered at 60 FPS via Deck.gl / PyDeck.")
     
     df_covid_px = df_monthly[df_monthly["ticker"] == "RELIANCE"]["log_amihud"].values
@@ -240,7 +239,7 @@ with t_flight:
 
 # Tab 1: Footprint Trajectory
 with t_footprint:
-    st.subheader("Institutional Ownership Footprint Trajectories (2019–2025)")
+    st.subheader("[02] Institutional Ownership Footprint Trajectories (2019–2025)")
     st.caption("Step-function forward-fill enforcing statutory 21-day SEBI filing lag.")
     fig1 = go.Figure()
     for sym in selected_universe:
@@ -263,7 +262,7 @@ with t_footprint:
 
 # Tab 2: 3D Volatility Mesh
 with t_elasticity:
-    st.subheader("3D Microstructure Volatility & Depth Manifold (Plotly WebGL)")
+    st.subheader("[03] 3D Microstructure Volatility & Depth Manifold (Plotly WebGL)")
     st.caption("Topography of Institutional Footprint (X), Flow Innovations (ΔFlow), and ln(Amihud Illiquidity).")
     
     filt_m = df_monthly[df_monthly["ticker"].isin(selected_universe)].dropna()
@@ -297,7 +296,7 @@ with t_elasticity:
 
 # Tab 3: Hawkes & VAR Dynamics
 with t_dynamics:
-    st.subheader("Hawkes Point Process & Structural VAR Dynamic Shock Decay")
+    st.subheader("[04] Hawkes Point Process & Structural VAR Dynamic Shock Decay")
     fig3 = go.Figure()
     fig3.add_trace(go.Scatter(
         x=df_irf["horizon_month"], y=df_irf["amihud_liquidity_response"],
@@ -311,7 +310,7 @@ with t_dynamics:
 
 # Tab 4: AMC Concentration
 with t_concentration:
-    st.subheader("Herfindahl-Hirschman Index (HHI) AMC Concentration")
+    st.subheader("[05] Herfindahl-Hirschman Index (HHI) AMC Concentration")
     fig4 = go.Figure()
     for sym in selected_universe:
         sub_h = df_hhi[df_hhi["ticker"] == sym]
@@ -321,7 +320,7 @@ with t_concentration:
 
 # Tab 5: 2SLS & SHAP
 with t_ml_causal:
-    st.subheader("2SLS Causal Identification & TreeSHAP Attribution")
+    st.subheader("[06] 2SLS Causal Identification & TreeSHAP Attribution")
     c_l, c_r = st.columns(2)
     with c_l:
         st.markdown("#### 2SLS Instrumental Variables (Z_t)")
@@ -343,7 +342,7 @@ with t_ml_causal:
 
 # Tab 6: Execution Simulator
 with t_execution:
-    st.subheader("Institutional Block Trade Execution Simulator (Almgren-Chriss)")
+    st.subheader("[07] Institutional Block Trade Execution Simulator (Almgren-Chriss)")
     sim_col1, sim_col2 = st.columns([1, 2])
     with sim_col1:
         sim_ticker = st.selectbox("Select Asset:", options=list(ANCHOR_ADV_CR.keys()), index=0)
