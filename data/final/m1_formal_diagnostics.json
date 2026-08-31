@@ -3,5 +3,6 @@
   "cointegration": "NOT cointegrated (Engle-Granger p=0.708) -> no long-run equilibrium between cumulative flow and the liquidity level",
   "granger_causality": "no significant Granger causality either direction -> relationship is contemporaneous only, consistent with the weak Lead-Lag result above",
   "panel_poolability": "cannot reject pooling (p=0.976) -> the per-stock betas in 'Liquidity Betas' are not statistically distinguishable from each other; treat that table as illustrative, not as evidence of genuine cross-sectional heterogeneity",
-  "structural_break": "significant break at COVID (interaction p=0.047) -> the flow-liquidity relationship itself is not stable across regimes; pre/post COVID results should not be pooled, though the pre-COVID leg rests on only 13 months and is suggestive at best"
+  "structural_break": "significant break at COVID (interaction p=0.047) -> the flow-liquidity relationship itself is not stable across regimes; pre/post COVID results should not be pooled, though the pre-COVID leg rests on only 13 months and is suggestive at best",
+  "robustness_corwin_schultz": "Corwin-Schultz spread (High/Low only, no volume) broadly agrees with Amihud at the market level (r=0.71) but not significantly across the cross-section of only 10 stocks (rank rho=0.50, p=0.14 \u2014 underpowered). Both headline results replicate in sign and direction (flow-liquidity correlation, COVID structural break) but the structural break is only marginal under this measure (interaction p=0.055) -- corroborating, not independently conclusive."
 }
