@@ -1,0 +1,11 @@
+{
+  "model": "Structural Vector Autoregression (SVAR / Panel VAR Dynamics)",
+  "horizon_months": 12,
+  "optimal_lag": 2,
+  "peak_liquidity_compression": -0.0145,
+  "shock_half_life_months": 4.0,
+  "cumulative_12m_multiplier": -0.0477,
+  "decay_half_life_formula": "t_{1/2} = ln(2) / kappa",
+  "macro_shock_size": "\u20b91,000 Cr Institutional Equity Allocation",
+  "empirical_takeaway": "A \u20b91,000 Cr institutional flow shock compresses Amihud illiquidity immediately, with a decay half-life of 4.0 months before mean-reverting."
+}

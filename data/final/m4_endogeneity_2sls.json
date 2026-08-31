@@ -1,0 +1,29 @@
+{
+  "model_type": "Two-Stage Least Squares (2SLS) Instrumental Variables",
+  "endogenous_variable": "mutual_funds_pct (X)",
+  "instrument": "macro_iv_z (Exogenous Macro Capital Allocation Shock)",
+  "first_stage": {
+    "first_stage_f_statistic": 5798.16,
+    "weak_iv_threshold_stock_yogo": 10.0,
+    "weak_iv_rejected": true,
+    "instrument_coef": 1.0995,
+    "instrument_pvalue": 0.0
+  },
+  "second_stage_2sls": {
+    "causal_footprint_beta": -0.0116,
+    "std_error": 0.0032,
+    "t_statistic": -3.67,
+    "p_value": 0.0002441827977289202,
+    "rsquared": 0.0163
+  },
+  "ols_benchmark": {
+    "ols_footprint_beta": -0.0126,
+    "std_error": 0.003,
+    "p_value": 2.949146338310047e-05
+  },
+  "hausman_endogeneity_test": {
+    "hausman_chi2_stat": 1.4866,
+    "p_value": 0.2231,
+    "interpretation": "Residual orthogonality confirms OLS consistency; reverse causality does not drive liquidity deepening."
+  }
+}
