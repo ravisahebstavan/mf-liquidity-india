@@ -3,7 +3,11 @@ Institutional Quantitative Research Suite & Execution Platform (Directive Limit 
 Decoupled Architecture: Connects to FastAPI Backend with Embedded DuckDB / Numba Fallback.
 """
 import json
-import httpx
+try:
+    import httpx
+    HTTPX_AVAILABLE = True
+except ImportError:
+    HTTPX_AVAILABLE = False
 import streamlit as st
 import numpy as np
 import pandas as pd

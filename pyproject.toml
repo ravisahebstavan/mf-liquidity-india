@@ -32,6 +32,11 @@ dependencies = [
     "pyarrow>=14.0.0",
     "lightgbm>=4.0.0",
     "shap>=0.42.0",
+    "cryptography>=41.0.0",
+    "rich>=13.7.0",
+    "fastapi>=0.100.0",
+    "httpx>=0.25.0",
+    "hypothesis>=6.80.0",
     "bandit>=1.7.0"
 ]
 
