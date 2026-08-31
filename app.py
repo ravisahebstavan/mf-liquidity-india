@@ -85,7 +85,11 @@ if not st.session_state.booted:
 # 3. Background Hawkes Contagion Particle Neural Web
 particles_path = root / "assets" / "particles_net.html"
 if particles_path.exists():
-    st.components.v1.html(particles_path.read_text(encoding="utf-8"), height=0)
+    p_code = particles_path.read_text(encoding="utf-8")
+    if hasattr(st, "html"):
+        st.html(p_code)
+    else:
+        st.components.v1.html(p_code, height=0)
 
 # 4. Engine Initialization & In-Memory Data Load
 @st.cache_resource
@@ -253,8 +257,11 @@ with t_elasticity:
     st.caption("Topography of Institutional Footprint (X), Flow Innovations (ΔFlow), and ln(Amihud Illiquidity).")
     
     filt_m = df_monthly[df_monthly["ticker"].isin(selected_universe)].dropna()
-    x_grid = np.linspace(filt_m["mutual_funds_pct"].min(), filt_m["mutual_funds_pct"].max(), 30)
-    y_grid = np.linspace(filt_m["flow_momentum"].min(), filt_m["flow_momentum"].max(), 30)
+    flow_col = "delta_flow_k_cr" if "delta_flow_k_cr" in filt_m.columns else ("delta_mf_pct" if "delta_mf_pct" in filt_m.columns else "mutual_funds_pct")
+    x_min, x_max = filt_m["mutual_funds_pct"].min(), filt_m["mutual_funds_pct"].max()
+    y_min, y_max = filt_m[flow_col].min(), filt_m[flow_col].max()
+    x_grid = np.linspace(x_min, x_max, 30)
+    y_grid = np.linspace(y_min, y_max, 30)
     X_m, Y_m = np.meshgrid(x_grid, y_grid)
     # Econometric response surface
     Z_m = -0.1899 * np.log(np.maximum(1.0, X_m)) - 0.05 * Y_m - 9.2
