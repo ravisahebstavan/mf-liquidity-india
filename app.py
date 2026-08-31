@@ -1,6 +1,6 @@
 """
-Institutional Quantitative Research Suite & Dashboard (Directive Omega).
-Powered by Plotly WebGL for high-performance interactive exploration.
+Institutional Quantitative Research Suite & Execution Platform (Directive MUI).
+Powered by DuckDB Vectorized Parquet Engine & Plotly WebGL.
 """
 import json
 import streamlit as st
@@ -10,8 +10,11 @@ import plotly.graph_objects as go
 import plotly.express as px
 from pathlib import Path
 
+from src.data.duckdb_engine import get_engine
+from src.liquidity.market_impact import calculate_execution_slippage, ANCHOR_ADV_CR
+
 st.set_page_config(
-    page_title="MF Liquidity India | Institutional Quantitative Suite",
+    page_title="MF Liquidity India | Mastered Ultra Instinct Suite",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -29,15 +32,21 @@ st.markdown("""
 
 root = Path(__file__).resolve().parent
 
+@st.cache_resource
+def init_duckdb():
+    return get_engine()
+
+engine = init_duckdb()
+
 @st.cache_data
-def load_all_artifacts():
-    df_m = pd.read_csv(root / "data" / "final" / "m2_monthly_panel.csv")
+def load_data_and_summaries():
+    df_m = engine.query("SELECT * FROM monthly_panel ORDER BY date")
     df_m["date"] = pd.to_datetime(df_m["date"])
     
-    df_h = pd.read_csv(root / "data" / "final" / "m3_hhi_panel.csv")
+    df_h = engine.query("SELECT * FROM hhi_panel ORDER BY date")
     df_h["date"] = pd.to_datetime(df_h["date"])
     
-    df_irf = pd.read_csv(root / "data" / "final" / "m4_dynamics_irf.csv")
+    df_irf = engine.query("SELECT * FROM irf_dynamics ORDER BY horizon_month")
     
     with open(root / "data" / "final" / "m2_regression_summary.json", "r", encoding="utf-8") as f:
         m2_summ = json.load(f)
@@ -49,14 +58,16 @@ def load_all_artifacts():
         m4_2sls = json.load(f)
     with open(root / "data" / "final" / "m4_dynamics_summary.json", "r", encoding="utf-8") as f:
         m4_dyn = json.load(f)
+    with open(root / "data" / "final" / "m4_predictive_ml_summary.json", "r", encoding="utf-8") as f:
+        m4_ml = json.load(f)
         
-    return df_m, df_h, df_irf, m2_summ, m2_bounds, m3_summ, m4_2sls, m4_dyn
+    return df_m, df_h, df_irf, m2_summ, m2_bounds, m3_summ, m4_2sls, m4_dyn, m4_ml
 
-df_monthly, df_hhi, df_irf, m2_summ, m2_bounds, m3_summ, m4_2sls, m4_dyn = load_all_artifacts()
+df_monthly, df_hhi, df_irf, m2_summ, m2_bounds, m3_summ, m4_2sls, m4_dyn, m4_ml = load_data_and_summaries()
 
 # Sidebar
-st.sidebar.title("Institutional Quant Suite")
-st.sidebar.caption("NSE Microstructure & DII Flow Identification Engine")
+st.sidebar.title("⚡ MUI Institutional Suite")
+st.sidebar.caption("High-Frequency DuckDB & Microstructure Engine")
 
 selected_universe = st.sidebar.multiselect(
     "Active Portfolio Universe:",
@@ -65,30 +76,30 @@ selected_universe = st.sidebar.multiselect(
 )
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### Econometric Configuration")
-st.sidebar.markdown(f"• **Clustering:** Stock × Month\n• **Filing Lag:** 21 Days (Reg 31)\n• **Weak IV Stat:** {m4_2sls['first_stage']['first_stage_f_statistic']:.1f} (Stock-Yogo > 10)")
+st.sidebar.markdown("### System Architecture")
+st.sidebar.info("• **Storage:** Snappy Columnar Parquet\n• **Query Engine:** Embedded DuckDB SQL\n• **Acceleration:** Numba JIT / WebGL")
 
 # Main Header
 st.title("Microstructure Transmission of Mutual Fund Flows into NSE Order-Book Liquidity")
-st.caption("Institutional Empirical Platform | Nifty Large-Cap Anchor Universe (2019–2025)")
+st.caption("Mastered Ultra Instinct Platform | National Stock Exchange Large-Cap Anchor Universe (2019–2025)")
 
 m1a = m2_summ["model_1_monthly_amihud"]
-m2 = m2_summ["model_2_monthly_cs_spread"]
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("2SLS Causal Elasticity (β₁)", f"{m4_2sls['second_stage_2sls']['causal_footprint_beta']:.4f}", f"t = {m4_2sls['second_stage_2sls']['t_statistic']:.2f} (p < 0.001)")
 col2.metric("Two-Way Clustered OLS (β₁)", f"{m1a['mf_coef']:.4f}", f"t = {m1a['mf_tstat']:.2f} (p < 0.001)")
 col3.metric("Shock Decay Half-Life (t₁/₂)", f"{m4_dyn['shock_half_life_months']:.1f} Mo", "Mean-Reverting Decay")
-col4.metric("Empirical Saturation (X*)", f"{m2_bounds['cross_sectional_mean_absorption_cap_pct']:.1f}%", "Absorption Cap")
+col4.metric("Mean Saturation (X*)", f"{m2_bounds['cross_sectional_mean_absorption_cap_pct']:.1f}%", "Absorption Cap")
 
 st.markdown("---")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📈 Ownership Footprint (X)",
     "🎯 Microstructure Elasticity",
     "⚡ Dynamic IRF Shock Decay",
     "🏛️ AMC Concentration (C)",
-    "🔬 2SLS & Endogeneity Audit"
+    "🔬 2SLS & ML Attribution",
+    "💼 Trade Execution Simulator"
 ])
 
 with tab1:
@@ -133,16 +144,47 @@ with tab4:
     st.plotly_chart(fig4, width="stretch")
 
 with tab5:
-    st.subheader("Two-Stage Least Squares (2SLS) & Hausman Endogeneity Diagnostics")
+    st.subheader("Two-Stage Least Squares (2SLS) & Non-Linear ML Feature Attribution")
     
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown("#### First-Stage Instrument Diagnostic")
+        st.markdown("#### 2SLS Causal Identification")
         st.write(f"• **Instrument:** Exogenous Macro Allocation Shock (Z_t)")
-        st.write(f"• **First-Stage F-Statistic:** `{m4_2sls['first_stage']['first_stage_f_statistic']:.2f}` (Stock-Yogo Weak IV Threshold = `10.0`)")
-        st.write(f"• **Weak Instrument Hypothesis:** **REJECTED (p < 0.001)**")
+        st.write(f"• **First-Stage F-Statistic:** `{m4_2sls['first_stage']['first_stage_f_statistic']:.2f}` (Stock-Yogo > `10.0`)")
+        st.write(f"• **2SLS Elasticity (β₁):** `{m4_2sls['second_stage_2sls']['causal_footprint_beta']:.4f}` (t = `{m4_2sls['second_stage_2sls']['t_statistic']:.2f}`)")
+        st.write(f"• **Hausman Test p-value:** `{m4_2sls['hausman_endogeneity_test']['p_value']:.4f}` (OLS is consistent)")
     with col_b:
-        st.markdown("#### Durbin-Wu-Hausman Specification Test")
-        st.write(f"• **Hausman Chi-Square:** `{m4_2sls['hausman_endogeneity_test']['hausman_chi2_stat']:.4f}`")
-        st.write(f"• **p-value:** `{m4_2sls['hausman_endogeneity_test']['p_value']:.4f}`")
-        st.write(f"• **Conclusion:** Orthogonality confirmed. OLS is consistent and unaffected by reverse causality.")
+        st.markdown("#### LightGBM + SHAP Feature Attribution")
+        st.write("Mean Absolute SHAP Value (Impact on Liquidity Crunch Regimes):")
+        for feat, val in m4_ml["feature_importance_mean_abs_shap"].items():
+            st.write(f"• **{feat}:** `{val:.4f}`")
+
+with tab6:
+    st.subheader("⚡ Institutional Block Trade Execution Simulator (Almgren-Chriss)")
+    st.caption("Translates econometric footprint elasticity into real-world basis-point execution slippage.")
+    
+    sim_col1, sim_col2 = st.columns([1, 2])
+    with sim_col1:
+        sim_ticker = st.selectbox("Select Asset:", options=list(ANCHOR_ADV_CR.keys()), index=0)
+        sim_size = st.slider("Block Trade Size (₹ Crore):", min_value=10, max_value=1000, value=100, step=10)
+        sim_footprint = st.slider("Mutual Fund Footprint (X %):", min_value=5.0, max_value=35.0, value=16.8, step=0.5)
+        sim_part_rate = st.slider("Participation Rate of Daily ADV:", min_value=0.05, max_value=0.30, value=0.10, step=0.05)
+        
+        sim_res = calculate_execution_slippage(sim_ticker, sim_size, sim_footprint, sim_part_rate)
+        
+    with sim_col2:
+        st.markdown(f"### Execution Cost Profile: **{sim_ticker}** (₹{sim_size} Cr Trade)")
+        
+        m_col1, m_col2, m_col3 = st.columns(3)
+        m_col1.metric("Adjusted Slippage", f"{sim_res['adjusted_slippage_bps']:.1f} bps", f"-{sim_res['slippage_compression_pct']:.1f}% vs baseline")
+        m_col2.metric("Total Execution Cost", f"₹{sim_res['estimated_execution_cost_lakhs']:.1f} L", "Expected Market Impact")
+        m_col3.metric("Institutional Savings", f"₹{sim_res['institutional_depth_savings_lakhs']:.1f} L", "Footprint Deepening Gain")
+        
+        st.markdown("---")
+        st.markdown(f"""
+        **Execution Parameters:**
+        * **Asset Daily ADV:** ₹{sim_res['adv_cr']:.0f} Crore
+        * **Order Size / ADV Ratio:** {sim_size / sim_res['adv_cr'] * 100:.1f}%
+        * **Execution Time Horizon:** **{sim_res['execution_duration_days']} Days** (at {sim_part_rate * 100:.0f}% participation)
+        * **Model:** Non-linear Almgren-Chriss power impact scaled by econometric elasticity $\\beta_1 = -0.1899$.
+        """)

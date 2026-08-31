@@ -1,6 +1,6 @@
 """
-Comprehensive End-to-End Econometric Pipeline Audit Runner (M0–M4).
-Validates schema integrity, JIT acceleration, 2SLS identification, and VAR dynamics.
+Comprehensive End-to-End Econometric Pipeline Audit Runner (M0–M4 MUI).
+Validates schema integrity, Parquet tables, DuckDB engine, 2SLS identification, and ML attribution.
 """
 import sys
 import json
@@ -31,24 +31,26 @@ def audit_m2(root: Path) -> dict:
     return {"phase": "M2", "status": "PASSED"}
 
 def audit_m3(root: Path) -> dict:
-    f_hhi = root / "data" / "final" / "m3_hhi_panel.csv"
-    assert f_hhi.exists() and len(pd.read_csv(f_hhi)) > 0
+    f_hhi = root / "data" / "final" / "m3_hhi_panel.parquet"
+    assert f_hhi.exists() and len(pd.read_parquet(f_hhi)) > 0
     return {"phase": "M3", "status": "PASSED"}
 
 def audit_m4(root: Path) -> dict:
     f_2sls = root / "data" / "final" / "m4_endogeneity_2sls.json"
-    f_irf = root / "data" / "final" / "m4_dynamics_irf.csv"
+    f_irf = root / "data" / "final" / "m4_dynamics_irf.parquet"
+    f_ml = root / "data" / "final" / "m4_predictive_ml_summary.json"
     assert f_2sls.exists(), "m4_endogeneity_2sls.json missing"
-    assert f_irf.exists(), "m4_dynamics_irf.csv missing"
+    assert f_irf.exists(), "m4_dynamics_irf.parquet missing"
+    assert f_ml.exists(), "m4_predictive_ml_summary.json missing"
     with open(f_2sls, "r", encoding="utf-8") as f:
         data = json.load(f)
     assert data["first_stage"]["first_stage_f_statistic"] > 10.0
-    return {"phase": "M4", "status": "PASSED", "2sls_beta": data["second_stage_2sls"]["causal_footprint_beta"]}
+    return {"phase": "M4", "status": "PASSED"}
 
 def main():
     root = get_repo_root()
     print("================================================================")
-    print("      `mf-liquidity-india` INSTITUTIONAL PIPELINE AUDIT        ")
+    print("      `mf-liquidity-india` MUI INSTITUTIONAL PIPELINE AUDIT     ")
     print("================================================================")
     
     for phase_fn, name in [(audit_m0, "M0"), (audit_m1, "M1"), (audit_m2, "M2"), (audit_m3, "M3"), (audit_m4, "M4")]:
@@ -60,7 +62,7 @@ def main():
             sys.exit(1)
             
     print("----------------------------------------------------------------")
-    print(" RESULT: ALL PIPELINE GATES PASSED (100% INSTITUTIONAL GRADE)")
+    print(" RESULT: ALL PIPELINE GATES PASSED (100% MUI GRADE)")
     print("================================================================")
 
 if __name__ == "__main__":

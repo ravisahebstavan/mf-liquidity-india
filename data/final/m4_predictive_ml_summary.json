@@ -1,0 +1,19 @@
+{
+  "model": "LightGBM Gradient Boosted Regressor + SHAP Tree Explainer",
+  "n_samples": 750,
+  "target": "log_amihud (Amihud Illiquidity)",
+  "features": [
+    "footprint_pct",
+    "flow_momentum",
+    "dii_total_pct",
+    "log_volume"
+  ],
+  "feature_importance_mean_abs_shap": {
+    "footprint_pct": 0.3547,
+    "dii_total_pct": 0.2982,
+    "log_volume": 0.0616,
+    "flow_momentum": 0.0255
+  },
+  "primary_driver": "footprint_pct",
+  "non_linear_takeaway": "Institutional Footprint (mutual_funds_pct) is the dominant non-linear predictor of market depth, exhibiting strong threshold dampening against liquidity shocks."
+}

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mf-liquidity-india"
+version = "2.0.0"
+description = "Microstructure Transmission of Mutual Fund Flows & Ownership into NSE Order-Book Liquidity"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Quantitative Research Group", email = "research@mf-liquidity-india.internal" }
+]
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "statsmodels>=0.14.0",
+    "linearmodels>=6.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "requests>=2.31.0",
+    "openpyxl>=3.1.0",
+    "xlrd>=2.0.1",
+    "lxml>=4.9.0",
+    "streamlit>=1.30.0",
+    "numba>=0.58.0",
+    "plotly>=5.18.0",
+    "pandera>=0.18.0",
+    "tenacity>=8.2.0",
+    "duckdb>=0.9.0",
+    "pyarrow>=14.0.0",
+    "lightgbm>=4.0.0",
+    "shap>=0.42.0",
+    "bandit>=1.7.0"
+]
+
+[tool.bandit]
+skips = ["B101", "B311"]

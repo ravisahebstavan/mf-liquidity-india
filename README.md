@@ -21,7 +21,7 @@ graph LR
     M0["Phase M0: Data Quality & Risk<br>00_m0_audit.ipynb"] --> M1["Phase M1: Microstructure Pilot<br>01_m1_pilot.ipynb"]
     M1 --> M2["Phase M2: Footprint & Bounds<br>02_analysis.ipynb"]
     M2 --> M3["Phase M3: AMC Concentration & Horse Race<br>03_concentration.ipynb"]
-    M3 --> M4["Phase M4: Dashboard, 2SLS & VAR Dynamics<br>app.py | src/analysis/"]
+    M3 --> M4["Phase M4: DuckDB Engine, 2SLS, SHAP & Execution<br>app.py | src/analysis/"]
 ```
 
 ### Research Phase Directory:
@@ -29,7 +29,7 @@ graph LR
 - **Phase M1 (`notebooks/01_m1_pilot.ipynb`):** Stock-level Amihud (2002) Illiquidity ($r = -0.411, p < 0.001$), Corwin-Schultz (2012) bid-ask spread cross-validation ($r = 0.71$), ADF unit-root tests, and cluster-robust panel poolability.
 - **Phase M2 (`notebooks/02_analysis.ipynb`):** Institutional ownership footprint ($X$), 21-day SEBI filing lag step-function (zero look-ahead bias), two-way clustered panel OLS, and empirical microstructure bounds ($X^* = 19.97\\%$).
 - **Phase M3 (`notebooks/03_concentration.ipynb`):** Granular AMC-level Herfindahl-Hirschman Index ($HHI$) concentration, Top-$N$ concentration ratios ($CR3, CR5$), and econometric horse race panel regressions.
-- **Phase M4 (SSJ Blue & Omega Capstone):** Two-Stage Least Squares (2SLS) causal identification, Structural VAR shock decay dynamics ($t_{1/2} = 3.5\\text{ Mo}$), Abdi-Ranaldo (2017) effective spreads, Pandera data contracts, and Plotly WebGL interactive dashboard.
+- **Phase M4 (MUI Capstone):** High-frequency DuckDB / Parquet query engine, 2SLS instrumental variable causal identification, Structural VAR shock decay dynamics ($t_{1/2} = 3.5\\text{ Mo}$), LightGBM + TreeSHAP non-linear feature attribution, and Almgren-Chriss institutional block trade execution simulation.
 
 ---
 
@@ -47,28 +47,39 @@ $$ILIQ_{i,t} = \\alpha_i + \\beta_1 X_{i,t} + \\beta_2 \\Delta \\text{Flow}_t + 
 
 ---
 
-## 4. Execution, Dashboard & Scalability Suite
+## 4. Execution, Dashboard & High-Frequency Suite
 
-### 1. Interactive Quant Dashboard (Streamlit WebGL)
-Launch the interactive web application to explore live time series, dynamic OLS elasticity lines, and AMC HHI concentration:
+### 1. Interactive Quant Dashboard (Streamlit & DuckDB Engine)
+Launch the interactive web application featuring the Institutional Trade Execution Simulator and Plotly WebGL analytics:
 ```bash
 streamlit run app.py
 ```
 
-### 2. Academic Working Paper (LaTeX)
-Compile the submission-ready academic manuscript:
+### 2. High-Frequency Parquet Migration
+Convert tabular datasets to Snappy-compressed columnar Parquet format:
 ```bash
-python scripts/generate_latex_paper.py
-# Output: reports/paper/mf_liquidity_manuscript.tex
+python scripts/migrate_to_parquet.py
 ```
 
-### 3. Automated End-to-End Pipeline Audit
+### 3. Non-Linear Machine Learning Attribution (LightGBM + SHAP)
+Execute non-linear tree attribution and generate SHAP value plots:
+```bash
+python src/analysis/predictive_ml.py
+```
+
+### 4. Institutional Block Trade Execution Simulator (Almgren-Chriss)
+Compute expected basis-point execution slippage for institutional block trades:
+```bash
+python src/liquidity/market_impact.py
+```
+
+### 5. Automated End-to-End Pipeline Audit
 Run the automated verification suite across all econometric gates (M0 $\\rightarrow$ M4):
 ```bash
 python scripts/run_pipeline_audit.py
 ```
 
-### 4. Containerized Execution (Docker)
+### 6. Containerized Execution (Docker)
 ```bash
 docker compose up --build
 ```
