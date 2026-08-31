@@ -2,6 +2,9 @@
 Pandera Data Contract & Microstructure Schema Validation Engine.
 Guarantees schema integrity, non-null bounds, and economic sanity checks across all pipeline stages.
 """
+import os
+os.environ["DISABLE_PANDERA_IMPORT_WARNING"] = "True"
+
 import pandera as pa
 from pandera.typing import Series, DataFrame
 import pandas as pd
@@ -39,19 +42,13 @@ class MonthlyPanelSchema(pa.DataFrameModel):
     log_cs_spread: Series[float] = pa.Field(nullable=True)
     mutual_funds_pct: Series[float] = pa.Field(ge=0.0, le=100.0)
     dii_total_pct: Series[float] = pa.Field(ge=0.0, le=100.0)
+    flow_momentum: Series[float] = pa.Field(nullable=True)
+    log_volume: Series[float] = pa.Field(nullable=True)
 
     class Config:
         strict = False
         coerce = True
 
-def validate_monthly_panel(df: pd.DataFrame) -> pd.DataFrame:
-    """Validate monthly econometric panel against MonthlyPanelSchema."""
+def validate_panel_contract(df: pd.DataFrame) -> pd.DataFrame:
+    """Validate dataframe against MonthlyPanelSchema."""
     return MonthlyPanelSchema.validate(df)
-
-def validate_shareholding_df(df: pd.DataFrame) -> pd.DataFrame:
-    """Validate raw shareholding pattern against ShareholdingSchema."""
-    return ShareholdingSchema.validate(df)
-
-def validate_prices_df(df: pd.DataFrame) -> pd.DataFrame:
-    """Validate raw price OHLCV data against PriceDataSchema."""
-    return PriceDataSchema.validate(df)
