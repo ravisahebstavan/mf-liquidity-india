@@ -1,0 +1,35 @@
+{
+  "model_1_monthly_amihud": {
+    "dep_var": "log_amihud",
+    "mf_coef": -0.2534155912297584,
+    "mf_se": 0.03813587795401645,
+    "mf_tstat": -6.6450703333832335,
+    "mf_pvalue": 5.887690335271145e-11,
+    "flow_coef": 5.616464663475457e-05,
+    "flow_pvalue": 0.9921598735974388,
+    "rsquared_within": 0.37848744259000844,
+    "nobs": 750
+  },
+  "model_2_monthly_cs_spread": {
+    "dep_var": "log_cs_spread",
+    "mf_coef": -0.11324784095524255,
+    "mf_se": 0.02493775613780833,
+    "mf_tstat": -4.541220161486246,
+    "mf_pvalue": 6.530525010983723e-06,
+    "flow_coef": 0.0040911254898054845,
+    "flow_pvalue": 0.2236404652070818,
+    "rsquared_within": 0.1295827816659828,
+    "nobs": 750
+  },
+  "model_3_quarterly_amihud": {
+    "dep_var": "log_amihud",
+    "mf_coef": -0.25185701022536106,
+    "mf_se": 0.038150675666955444,
+    "mf_tstat": -6.601639573149403,
+    "mf_pvalue": 2.451145952875322e-10,
+    "flow_coef": -0.00019503396984066936,
+    "flow_pvalue": 0.9771994560019164,
+    "rsquared_within": 0.4695881160418546,
+    "nobs": 260
+  }
+}

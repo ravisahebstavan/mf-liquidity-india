@@ -1,0 +1,100 @@
+{
+  "gate_name": "m2_gate_frequency",
+  "sebi_regulatory_lag_days": 21,
+  "tickers": [
+    "LT",
+    "TCS",
+    "KOTAKBANK",
+    "INFY",
+    "HDFCBANK",
+    "BHARTIARTL",
+    "RELIANCE",
+    "ICICIBANK",
+    "ITC",
+    "SBIN"
+  ],
+  "audit_summary": {
+    "LT": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 20.62,
+      "mean_dii_pct": 39.23,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "TCS": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 4.06,
+      "mean_dii_pct": 9.62,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "KOTAKBANK": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 13.29,
+      "mean_dii_pct": 22.23,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "INFY": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 21.08,
+      "mean_dii_pct": 36.29,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "HDFCBANK": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 17.71,
+      "mean_dii_pct": 28.09,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "BHARTIARTL": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 12.26,
+      "mean_dii_pct": 20.98,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "RELIANCE": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 7.3,
+      "mean_dii_pct": 16.03,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "ICICIBANK": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 30.46,
+      "mean_dii_pct": 46.13,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "ITC": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 11.19,
+      "mean_dii_pct": 34.14,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    },
+    "SBIN": {
+      "monthly_obs": 75,
+      "quarterly_obs": 26,
+      "mean_mf_pct": 14.75,
+      "mean_dii_pct": 27.16,
+      "look_ahead_violations": 0,
+      "status": "PASSED"
+    }
+  },
+  "look_ahead_leakage_detected": false,
+  "status": "PASSED"
+}
