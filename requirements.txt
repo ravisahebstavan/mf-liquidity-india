@@ -23,4 +23,7 @@ rich>=13.7.0
 fastapi>=0.100.0
 httpx>=0.25.0
 hypothesis>=6.80.0
+pydeck>=0.8.0
+streamlit-lottie>=0.0.5
+ripser>=0.6.0
 bandit>=1.7.0

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mf-liquidity-india"
-version = "2.0.0"
+version = "3.0.0"
 description = "Microstructure Transmission of Mutual Fund Flows & Ownership into NSE Order-Book Liquidity"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -37,6 +37,9 @@ dependencies = [
     "fastapi>=0.100.0",
     "httpx>=0.25.0",
     "hypothesis>=6.80.0",
+    "pydeck>=0.8.0",
+    "streamlit-lottie>=0.0.5",
+    "ripser>=0.6.0",
     "bandit>=1.7.0"
 ]
 
