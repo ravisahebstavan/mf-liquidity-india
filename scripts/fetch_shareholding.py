@@ -4,35 +4,36 @@ Fetch quarterly shareholding-pattern data for the M1 pilot UNIVERSE.
 Standalone: no repo imports, so it runs either as
 `python scripts/fetch_shareholding.py` or pasted straight into a Colab cell.
 
-READ THIS FIRST -- this is untested against the live sites. It was written
-in a sandbox with no network access at all (NSE, Screener, BSE, AMFI and
-even google.com are blocked at the proxy), so the request handling is
-best-effort and the NSE JSON field names are a guess. It is deliberately
-written to fail loudly: every request logs its HTTP status, and every raw
-response is written to data/raw/shareholding/_debug/ whether parsing works
-or not. If a source returns something unexpected, that file tells us the
-real shape and the parser gets fixed against it -- rather than quietly
-emitting an empty or wrong CSV.
+What the first live run (2 tickers, LT and TCS) actually established:
 
-Start with TICKER_LIMIT = 2 to see whether the sources respond at all
-before running all ten.
+  NSE   -- reachable. Homepage priming returns 403, but the API call itself
+           returns 200 with a real shareholding payload (keys include date,
+           employeeTrusts, isin, industry). So the blocker recorded in
+           data/final/m1_nse_blocker_report.json is not the whole story.
+           parse_nse still fails on these payloads: the date field matches,
+           but none of the guessed mutual-fund key spellings do. The real
+           field name is not yet known -- fix mf_keys below against
+           _debug/nse_{symbol}.raw.txt rather than guessing again.
+  Screener -- works. 12 quarters of DII% per ticker. That is mutual funds
+           blended with insurers, banks and other domestic institutions, so
+           it is the fast proxy, not the MF-specific number the research
+           framework calls for. 12 quarters is also well short of the
+           2019-05..2025-07 window M1 covers -- check coverage before
+           relying on it.
 
-Strategy, in order:
-  1. NSE's corporate-shareholding API, with a session primed by visiting
-     the homepage first for cookies. data/final/m1_nse_blocker_report.json
-     records an earlier attempt failing with "requires browser-like session
-     with JS cookies", which is what a request without that priming step
-     looks like. It may still fail -- NSE blocks scripted access hard.
-  2. Screener.in's public company page as fallback. No login needed for the
-     visible history. Yields DII% -- mutual funds blended with insurers,
-     banks and other domestic institutions -- so it is the fast proxy, not
-     the MF-specific number the research framework actually calls for.
+Everything is written to fail loudly: every request logs its HTTP status,
+and every raw response lands in data/raw/shareholding/_debug/ whether
+parsing succeeds or not, so an unexpected shape is visible immediately
+instead of producing an empty or wrong CSV.
+
+Start with TICKER_LIMIT = 2 before running all ten.
 
 Output: data/raw/shareholding/{TICKER}.csv with columns
 [date, mutual_funds_pct, dii_total_pct]. Either column may be empty for a
 ticker if that source didn't come through -- read the summary table at the
 end.
 """
+import io
 import time
 from pathlib import Path
 
@@ -120,9 +121,9 @@ def fetch_nse(symbol, session):
 
     # Print the shape so the schema is knowable after one run
     if isinstance(payload, dict):
-        log(f"[{symbol}] NSE JSON top-level keys: {list(payload.keys())[:12]}")
+        log(f"[{symbol}] NSE JSON top-level keys: {list(payload.keys())}")
     elif isinstance(payload, list) and payload:
-        log(f"[{symbol}] NSE JSON list[0] keys: {list(payload[0].keys())[:12]}")
+        log(f"[{symbol}] NSE JSON list[0] keys: {list(payload[0].keys())}")
     return payload
 
 
@@ -182,7 +183,7 @@ def fetch_screener(symbol):
             continue
 
         try:
-            tables = pd.read_html(r.text, match="DII")
+            tables = pd.read_html(io.StringIO(r.text), match="DII")
         except ValueError:
             log(f"[{symbol}] no table matching 'DII' on {url}")
             continue
