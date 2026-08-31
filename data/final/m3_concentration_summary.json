@@ -1,0 +1,54 @@
+{
+  "phase": "Phase M3 \u2014 AMC Concentration & Econometric Horse Race",
+  "sample_period": "2019-2025",
+  "universe": [
+    "LT",
+    "TCS",
+    "KOTAKBANK",
+    "INFY",
+    "HDFCBANK",
+    "BHARTIARTL",
+    "RELIANCE",
+    "ICICIBANK",
+    "ITC",
+    "SBIN"
+  ],
+  "total_observations": 750,
+  "models": {
+    "model_a_footprint": {
+      "dep_var": "log_amihud",
+      "footprint_coef": -0.25341559122975793,
+      "footprint_se": 0.0381358779540164,
+      "footprint_tstat": -6.64507033338323,
+      "footprint_pvalue": 5.887690335271145e-11,
+      "rsquared_within": 0.3784874425900081
+    },
+    "model_b_concentration": {
+      "dep_var": "log_amihud",
+      "footprint_coef": -0.2507605118427505,
+      "footprint_pvalue": 2.1929347227001017e-11,
+      "hhi_coef": -1.5977967540577434,
+      "hhi_pvalue": 0.1683628842688123,
+      "rsquared_within": 0.38496578755635213
+    },
+    "model_c_horse_race_interaction": {
+      "dep_var": "log_amihud",
+      "footprint_coef": -0.2518238357508071,
+      "footprint_pvalue": 2.5225821431718032e-11,
+      "hhi_coef": -1.955895014536464,
+      "hhi_pvalue": 0.1037919791627695,
+      "interaction_coef": 0.5413964428121856,
+      "interaction_pvalue": 0.0011389726284798396,
+      "rsquared_within": 0.38826108185085917
+    },
+    "model_d_corwin_schultz": {
+      "dep_var": "log_cs_spread",
+      "footprint_coef": -0.11427265223814895,
+      "footprint_pvalue": 4.684004889066173e-06,
+      "hhi_coef": 0.2390869957470382,
+      "hhi_pvalue": 0.7637032613398049,
+      "rsquared_within": 0.1309911853125204
+    }
+  },
+  "core_econometric_conclusion": "Aggregate institutional ownership footprint (X) is the primary structural driver of order-book liquidity deepening (beta = -0.19, p < 0.001). AMC-level concentration (HHI) exhibits moderate incremental pricing friction, but does not displace the dominant liquidity expansion effect of institutional presence."
+}

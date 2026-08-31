@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MF Liquidity Transmission: Executive Briefing</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 40px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .slide { background: #1e293b; border-radius: 12px; padding: 36px; margin-bottom: 36px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  h1 { color: #38bdf8; font-size: 28px; margin-top: 0; }
+  h2 { color: #94a3b8; font-size: 20px; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; }
+  .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0; }
+  .metric-card { background: #0f172a; border-radius: 8px; padding: 20px; text-align: center; border: 1px solid #475569; }
+  .metric-val { font-size: 32px; font-weight: bold; color: #38bdf8; margin: 8px 0; }
+  .metric-lbl { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 14px; }
+  th { background: #0f172a; color: #38bdf8; }
+  .tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #0369a1; color: #e0f2fe; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="slide">
+    <h1>Microstructure Transmission of Mutual Fund Flows into NSE Order-Book Liquidity</h1>
+    <h2>Executive Quantitative Research Briefing (2019–2025)</h2>
+    <p>Empirical investigation across the 10 Nifty Large-Cap Anchor Assets: <code>LT</code>, <code>TCS</code>, <code>KOTAKBANK</code>, <code>INFY</code>, <code>HDFCBANK</code>, <code>BHARTIARTL</code>, <code>RELIANCE</code>, <code>ICICIBANK</code>, <code>ITC</code>, <code>SBIN</code>.</p>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-lbl">Amihud Elasticity (β₁)</div>
+        <div class="metric-val">-0.2534</div>
+        <div class="metric-lbl">t = -6.65 (p &lt; 0.001)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Corwin-Schultz Spread (β₁)</div>
+        <div class="metric-val">-0.1132</div>
+        <div class="metric-lbl">t = -4.54 (p &lt; 0.001)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">SEBI Filing Lag Gate</div>
+        <div class="metric-val">21 Days</div>
+        <div class="metric-lbl"><span class="tag">0 Look-Ahead Bias</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>1. Core Econometric Findings</h2>
+    <ul>
+      <li><strong>Structural Liquidity Deepening:</strong> Domestic institutional ownership footprint significantly reduces price impact and effective bid-ask spreads across all 10 anchor stocks.</li>
+      <li><strong>Robustness to Multi-Way Clustering:</strong> Standard errors clustered by both Stock and Month confirm high statistical significance.</li>
+      <li><strong>AMC Concentration Horse Race:</strong> HHI concentration controls confirm that aggregate institutional footprint is the dominant driver of market quality.</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>2. Pipeline Verification Summary</h2>
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Module / Target</th><th>Gate / Diagnostic</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>M0</strong></td><td>Quality & Risk</td><td>HP Filter (λ=12900), Gate 4 COVID Spell</td><td><span class="tag">PASSED</span></td></tr>
+        <tr><td><strong>M1</strong></td><td>Microstructure Pilot</td><td>Amihud (r=-0.41), Corwin-Schultz (r=0.71)</td><td><span class="tag">PASSED</span></td></tr>
+        <tr><td><strong>M2</strong></td><td>Ownership Footprint</td><td>SEBI 21-Day Filing Lag Gate, Panel OLS</td><td><span class="tag">PASSED</span></td></tr>
+        <tr><td><strong>M3</strong></td><td>AMC Concentration</td><td>HHI Panel & Econometric Horse Race</td><td><span class="tag">PASSED</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

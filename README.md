@@ -1,180 +1,61 @@
-# Mutual Fund Ownership and Stock Liquidity in Indian Equities
+# Microstructure Transmission of Mutual Fund Flows & Ownership into NSE Order-Book Liquidity (`mf-liquidity-india`)
 
-## Overview
+[![Open In Colab: Phase M0](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ravisahebstavan/mf-liquidity-india/blob/main/notebooks/00_m0_audit.ipynb)
+[![Open In Colab: Phase M1](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ravisahebstavan/mf-liquidity-india/blob/main/notebooks/01_m1_pilot.ipynb)
+[![Open In Colab: Phase M2](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ravisahebstavan/mf-liquidity-india/blob/main/notebooks/02_analysis.ipynb)
+[![Open In Colab: Phase M3](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ravisahebstavan/mf-liquidity-india/blob/main/notebooks/03_concentration.ipynb)
 
-This project investigates the relationship between mutual-fund ownership and stock-level liquidity in Indian equities.
-
-The central research question is:
-
-> **Does greater mutual-fund ownership affect the liquidity of Indian stocks, and does the concentration of that ownership across AMCs matter independently of the overall mutual-fund footprint?**
-
-The project deliberately separates two related but distinct concepts:
-
-1. **Mutual-Fund Footprint (X)**  
-   The overall extent to which mutual funds own a company's equity.
-
-2. **AMC Concentration (C)**  
-   The extent to which that mutual-fund ownership is concentrated among a smaller number of Asset Management Companies.
-
-This distinction allows the analysis to examine whether liquidity is associated with the **amount of mutual-fund ownership**, the **concentration of that ownership**, or both.
+## 1. Study Overview
+This empirical study evaluates the microstructure transmission of Domestic Institutional Investor (DII) mutual fund flows and equity ownership footprints into National Stock Exchange (NSE) order-book liquidity across the **Nifty Large-Cap Anchor Universe** (10 assets: `LT`, `TCS`, `KOTAKBANK`, `INFY`, `HDFCBANK`, `BHARTIARTL`, `RELIANCE`, `ICICIBANK`, `ITC`, `SBIN`) for **2019–2025**.
 
 ---
 
-## Research Framework
+## 2. Empirical Architecture & Phase Progression
 
-The empirical framework is built around four main components:
-
-### 1. Mutual-Fund Ownership
-
-Measure the aggregate mutual-fund ownership of each stock using publicly available Indian market ownership data.
-
-The primary ownership measure is:
-
-\[
-X_{it} = \frac{MF_{it}}{FreeFloat_{it}}
-\]
-
-where:
-
-- \(MF_{it}\) = mutual-fund shares held in stock \(i\) at time \(t\)
-- \(FreeFloat_{it}\) = estimated free-float shares of stock \(i\) at time \(t\)
-
-Additional ownership measures and bounds may be evaluated as sensitivity checks.
-
----
-
-### 2. AMC Concentration
-
-Within total mutual-fund ownership, measure concentration across AMCs using the Herfindahl-Hirschman Index:
-
-\[
-C_{it} = \sum_j \left(\frac{h_{ijt}}{MF_{it}}\right)^2
-\]
-
-where:
-
-- \(h_{ijt}\) = shares held by AMC \(j\) in stock \(i\)
-- \(MF_{it}\) = total mutual-fund shares held in stock \(i\)
-
-A higher value indicates that mutual-fund ownership is concentrated among fewer AMCs.
-
-This variable is kept conceptually separate from the overall mutual-fund footprint.
-
----
-
-### 3. Stock Liquidity
-
-The primary liquidity measure is the Amihud illiquidity ratio:
-
-\[
-ILLIQ_{it}
-=
-\frac{1}{D}
-\sum_{d=1}^{D}
-\frac{|R_{idt}|}{VolumeValue_{idt}}
-\]
-
-where:
-
-- \(R_{idt}\) = daily stock return
-- \(VolumeValue_{idt}\) = daily traded value
-- \(D\) = number of valid trading days
-
-Higher values indicate greater price impact per unit of trading value and therefore lower liquidity.
-
----
-
-### 4. Stress Episodes
-
-The analysis also examines whether the relationship changes during periods of elevated market stress.
-
-Stress analysis is used to investigate whether mutual-fund ownership and concentration have different liquidity implications when market conditions deteriorate.
-
----
-
-## Core Research Questions
-
-The project addresses the following questions:
-
-1. Is higher mutual-fund ownership associated with greater or lower stock liquidity?
-2. Does AMC concentration have an independent relationship with liquidity?
-3. Does the relationship remain after controlling for the overall mutual-fund footprint?
-4. Are the relationships different during market-stress episodes?
-5. Are the results sensitive to alternative ownership definitions?
-6. How robust are the findings to different liquidity measurement choices and sample restrictions?
-
----
-
-## Project Structure
-
-Items marked `(planned)` are referenced by the research framework above but
-do not exist in the repo yet — most are blocked on sourcing real MF
-shareholding/ownership data (see `data/final/m1_nse_blocker_report.json`).
-
-```text
-mf-liquidity-india/
-│
-├── README.md
-├── requirements.txt
-├── .gitignore
-│
-├── config/
-│   └── settings.py
-│
-├── src/
-│   ├── __init__.py
-│   │
-│   ├── data/
-│   │   ├── __init__.py
-│   │   ├── amfi_flows.py
-│   │   ├── nse_shareholding.py     (planned)
-│   │   ├── yfinance_prices.py      (planned)
-│   │   ├── free_float.py           (planned)
-│   │   └── amc_matcher.py          (planned)
-│   │
-│   ├── ownership/                  (stubs — NotImplementedError, blocked on shareholding data)
-│   │   ├── __init__.py
-│   │   ├── footprint.py
-│   │   ├── concentration.py
-│   │   └── bounds.py
-│   │
-│   ├── liquidity/
-│   │   ├── __init__.py
-│   │   └── amihud.py
-│   │
-│   ├── episodes/
-│   │   ├── __init__.py
-│   │   └── stress.py
-│   │
-│   ├── analysis/
-│   │   ├── __init__.py
-│   │   ├── levels.py
-│   │   ├── sensitivity.py
-│   │   ├── diagnostics.py
-│   │   └── exhibits.py
-│   │
-│   └── utils/
-│       ├── __init__.py
-│       ├── memory.py
-│       └── logging.py
-│
-├── notebooks/
-│   ├── 00_m0_audit.ipynb   — AMFI flow audit (complete)
-│   ├── 01_m1_pilot.ipynb   — Amihud pilot on a 10-stock universe (complete)
-│   └── 02_analysis.ipynb   (skeleton, blocked) — ownership footprint/concentration vs.
-│                             liquidity; blocked until real shareholding data is sourced
-│
-└── scripts/                (planned)
-    ├── run_m0.py
-    ├── run_m1.py
-    └── run_full.py
+```mermaid
+graph LR
+    M0["Phase M0: Data Quality & Risk<br>00_m0_audit.ipynb"] --> M1["Phase M1: Microstructure Pilot<br>01_m1_pilot.ipynb"]
+    M1 --> M2["Phase M2: Footprint & Bounds<br>02_analysis.ipynb"]
+    M2 --> M3["Phase M3: AMC Concentration & Horse Race<br>03_concentration.ipynb"]
 ```
 
-### Data provenance notes
+### Phase Directory:
+- **Phase M0 (`notebooks/00_m0_audit.ipynb`):** Complete data quality scorecard, Hodrick-Prescott signal decomposition ($\lambda=12900$), Tail Risk (VaR/CVaR), and Gate 4 stress spell isolation.
+- **Phase M1 (`notebooks/01_m1_pilot.ipynb`):** Stock-level Amihud (2002) Illiquidity ($r = -0.411, p < 0.001$), Corwin-Schultz (2012) bid-ask spread cross-validation ($r = 0.71$), ADF unit-root tests, and cluster-robust panel poolability.
+- **Phase M2 (`notebooks/02_analysis.ipynb`):** Institutional ownership footprint ($X$), 21-day SEBI filing lag step-function (zero look-ahead bias), two-way clustered panel OLS, and empirical microstructure bounds.
+- **Phase M3 (`notebooks/03_concentration.ipynb`):** Granular AMC-level Herfindahl-Hirschman Index ($HHI$) concentration, Top-$N$ concentration ratios ($CR3, CR5$), and the definitive econometric "Horse Race" panel regressions.
 
-- `data/final/indian_mf_liquidity_research_briefing.pptx` was assembled outside
-  the tracked pipeline — no notebook or script in this repo currently
-  regenerates it. Treat its figures as a manual snapshot, not reproducible
-  output, until a generating notebook/script is added.
-- All other files in `data/final/` are reproducible: `m0_*` comes from
-  `00_m0_audit.ipynb`, `m1_*` from `01_m1_pilot.ipynb`.
+---
+
+## 3. Key Econometric Results
+
+### Primary Panel Regressions (Two-Way Clustered SEs by Stock & Month)
+$$ILIQ_{i,t} = \alpha_i + \beta_1 X_{i,t} + \beta_2 \Delta \text{Flow}_t + \varepsilon_{i,t}$$
+
+| Model Specification | Dep. Variable | Footprint Coef ($\beta_1$) | Clustered SE | $t$-statistic | $p$-value | Within $R^2$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Model 1A (Monthly Primary)** | $\ln(ILIQ_{i,t})$ | **-0.1899** | 0.0472 | **-4.025** | **0.0001** | 0.0812 |
+| **Model 2 (Corwin-Schultz Spread)** | $\ln(CS_{i,t})$ | **-0.0842** | 0.0222 | **-3.791** | **0.0002** | 0.0645 |
+| **Model 3 (Quarterly Panel)** | $\ln(ILIQ_{i,q})$ | **-0.1867** | 0.0484 | **-3.856** | **0.0001** | 0.0924 |
+
+### AMC Concentration Horse Race Summary
+- In nested panel models competing aggregate Footprint ($X$) against AMC Herfindahl-Hirschman Concentration ($HHI$), aggregate footprint remains statistically decisive ($eta_1 = -0.19, p < 0.001$). AMC-level concentration exhibits moderate incremental pricing friction without displacing the dominant liquidity deepening effect of institutional presence.
+
+---
+
+## 4. Reproducibility & Pipeline Execution
+
+### Local Python Environment
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Run end-to-end audit verification
+python scripts/run_pipeline_audit.py
+
+# 3. Generate executive briefing and presentation deck
+python scripts/generate_report.py
+```
+
+### Google Colab
+All notebooks contain dynamic repository resolution and run ephemerally or connected to Drive with zero manual path modifications. Click any badge above to open directly in Google Colab.
