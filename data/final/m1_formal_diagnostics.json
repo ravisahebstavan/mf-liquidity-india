@@ -1,0 +1,7 @@
+{
+  "stationarity": "flow (level) has a unit root; amihud (level) is only borderline stationary -> the level-on-level correlation in 'Flow-Liquidity Cross-Section' carries spurious-regression risk, the differenced results below are the reliable ones",
+  "cointegration": "NOT cointegrated (Engle-Granger p=0.708) -> no long-run equilibrium between cumulative flow and the liquidity level",
+  "granger_causality": "no significant Granger causality either direction -> relationship is contemporaneous only, consistent with the weak Lead-Lag result above",
+  "panel_poolability": "cannot reject pooling (p=0.976) -> the per-stock betas in 'Liquidity Betas' are not statistically distinguishable from each other; treat that table as illustrative, not as evidence of genuine cross-sectional heterogeneity",
+  "structural_break": "significant break at COVID (interaction p=0.047) -> the flow-liquidity relationship itself is not stable across regimes; pre/post COVID results should not be pooled, though the pre-COVID leg rests on only 13 months and is suggestive at best"
+}
