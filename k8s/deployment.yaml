@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mf-liquidity-api
+  labels:
+    app: mf-liquidity-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mf-liquidity-api
+  template:
+    metadata:
+      labels:
+        app: mf-liquidity-api
+    spec:
+      containers:
+      - name: api
+        image: mf-liquidity-india/api:latest
+        ports:
+        - containerPort: 8000
+        resources:
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mf-liquidity-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: mf-liquidity-api
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70

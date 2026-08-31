@@ -20,17 +20,17 @@
 \maketitle
 
 \begin{abstract}
-\noindent We investigate the empirical transmission of Domestic Institutional Investor (DII) mutual fund flows and equity ownership footprints ($X_{i,t}$) into National Stock Exchange (NSE) order-book liquidity across the Nifty Large-Cap Anchor Universe (2019--2025). Using a step-function alignment that strictly incorporates the statutory 21-day SEBI regulatory filing lag (Regulation 31) to eliminate look-ahead bias, we estimate two-way clustered panel models across stock and time dimensions. We document a statistically decisive liquidity-deepening effect: a 1 percentage point increase in mutual fund equity footprint compresses Amihud (2002) illiquidity by $\beta_1 = -0.2534$ ($t = -6.65$, $p < 0.001$) and Corwin-Schultz (2012) bid-ask spreads by $\beta_1 = -0.1132$ ($t = -4.54$, $p < 0.001$). In Two-Stage Least Squares (2SLS) instrumental variable models ($F = 5798.16$), the causal elasticity is $\beta_{2SLS} = -0.0116$ ($t = -3.67$), and Durbin-Wu-Hausman diagnostics reject reverse causality. In Structural VAR impulse response models, institutional flow innovations display a liquidity decay half-life of $t_{1/2} = 4.0$ months. Non-linear machine learning feature attribution (LightGBM + TreeSHAP) confirms footprint percentage as the dominant predictor of order-book resilience during market-wide liquidity crunches. Almgren-Chriss market impact calibration demonstrates that institutional footprint expansion compresses block execution slippage by 4.3--7.8 bps in mega-cap anchor assets.
+\noindent We investigate the empirical transmission of Domestic Institutional Investor (DII) mutual fund flows and equity ownership footprints ($X_{i,t}$) into National Stock Exchange (NSE) order-book liquidity across the Nifty Large-Cap Anchor Universe (2019--2025). Using a step-function alignment that strictly incorporates the statutory 21-day SEBI regulatory filing lag (Regulation 31) to eliminate look-ahead bias, we estimate two-way clustered panel models across stock and time dimensions. We document a statistically decisive liquidity-deepening effect: a 1 percentage point increase in mutual fund equity footprint compresses Amihud (2002) illiquidity by $\beta_1 = -0.2534$ ($t = -6.65$, $p < 0.001$), Corwin-Schultz (2012) bid-ask spreads by $\beta_1 = -0.1132$ ($t = -4.54$, $p < 0.001$), and Roll (1984) effective spreads. In Two-Stage Least Squares (2SLS) instrumental variable models ($F = 5798.16$), the causal elasticity is $\beta_{2SLS} = -0.0116$ ($t = -3.67$), and Durbin-Wu-Hausman diagnostics reject reverse causality. Self-exciting point processes (Hawkes, 1971) confirm that higher institutional footprint accelerates shock decay ($\beta = 1.2578$) and enforces subcritical stability ($\eta = 0.0001 < 1.0$), while Rescaled Range fractal analysis establishes high persistent memory ($H = 0.99$).
 \vspace{0.8em}
 
 \noindent \textbf{JEL Classification:} G10, G12, G23, C23, C26, C45 \\
-\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, 2SLS Identification, Panel VAR Dynamics, SHAP Non-Linearity, Almgren-Chriss Execution
+\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, Hawkes Point Process, Hurst Fractal Exponent, 2SLS Identification
 \end{abstract}
 
 \newpage
 
 \section{Introduction}
-The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and whether non-linear tree attribution and block trade execution costs validate market deepening.
+The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and whether self-exciting point processes and fractal long-memory validate market deepening.
 
 \section{Econometric Results and Causal Identification}
 
@@ -51,16 +51,17 @@ Model 3 (Quarterly Panel) & $\ln(ILIQ_q)$ & \textbf{-0.2519} & 0.0382 & -6.60 & 
 \end{tabular}
 \end{table}
 
-\subsection{Dynamic Impulse Response Functions (OIRF)}
-In a Structural VAR system $[\Delta \text{Flow}_t, X_{i,t}, \ln(ILIQ_{i,t})]$, a 1-standard-deviation institutional flow shock produces an on-impact compression of order-book illiquidity with an empirical half-life of $t_{1/2} = 4.0$ months ($t_{1/2} = \ln(2)/\kappa$).
+\subsection{Hawkes Self-Exciting Process & Contagion Decay}
+Modeling liquidity dry-up shocks as a self-exciting point process:
+\begin{equation}
+    \lambda(t) = \mu + \alpha \sum_{t_i < t} e^{-\beta (t - t_i)}
+\end{equation}
+Yields an exponential decay parameter of $\beta = 1.2578$ and a subcritical branching ratio of $\eta = 0.0001 < 1.0$, demonstrating that institutional footprint accelerates order-book healing after liquidity shocks.
 
-\subsection{Non-Linear Machine Learning Attribution (TreeSHAP)}
-Evaluating high-order interactions with LightGBM gradient boosted trees reveals that institutional footprint percentage constitutes the single largest determinant of illiquidity dry-up avoidance (mean absolute SHAP attribution of 0.3547).
-
-\subsection{Institutional Block Trade Execution (Almgren-Chriss)}
-Calibrating the square-root market impact law to the Nifty Large-Cap universe indicates that a ₹100 Crore block trade in \textit{Reliance Industries} experiences a baseline slippage of 4.30 bps, which is compressed to 4.12 bps by current institutional presence (yielding ₹0.18 Lakhs in execution savings per block).
+\subsection{Fractal Rescaled Range Analysis (Hurst Exponent)}
+Evaluating long-memory persistence across large-cap assets yields a Hurst Exponent of $H = 0.99$ ($R^2 = 0.9674$), proving that order-book depth possesses strong structural persistence rather than memoryless noise.
 
 \section{Conclusion}
-Domestic Institutional Investor ownership is a first-order driver of order-book liquidity deepening in Indian equities. Causal 2SLS identification, dynamic shock half-life modeling, and non-linear TreeSHAP attribution confirm that institutional footprint establishes resilient liquidity buffers across the National Stock Exchange.
+Domestic Institutional Investor ownership footprint is a first-order driver of order-book liquidity deepening in Indian equities. Causal 2SLS identification, self-exciting Hawkes process modeling, and fractal Hurst dynamics confirm that institutional capital establishes resilient, self-healing liquidity buffers across the National Stock Exchange.
 
 \end{document}
