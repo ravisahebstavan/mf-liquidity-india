@@ -1,40 +1,50 @@
 """
-Fetch quarterly shareholding-pattern data for the M1 pilot UNIVERSE.
+Fetch quarterly mutual-fund shareholding for the M1 pilot UNIVERSE.
 
 Standalone: no repo imports, so it runs either as
 `python scripts/fetch_shareholding.py` or pasted straight into a Colab cell.
 
-What the first live run (2 tickers, LT and TCS) actually established:
+HOW THE NSE SOURCE ACTUALLY WORKS (established by probing the live API):
 
-  NSE   -- reachable. Homepage priming returns 403, but the API call itself
-           returns 200 with a real shareholding payload (keys include date,
-           employeeTrusts, isin, industry). So the blocker recorded in
-           data/final/m1_nse_blocker_report.json is not the whole story.
-           parse_nse still fails on these payloads: the date field matches,
-           but none of the guessed mutual-fund key spellings do. The real
-           field name is not yet known -- fix mf_keys below against
-           _debug/nse_{symbol}.raw.txt rather than guessing again.
-  Screener -- works. 12 quarters of DII% per ticker. That is mutual funds
-           blended with insurers, banks and other domestic institutions, so
-           it is the fast proxy, not the MF-specific number the research
-           framework calls for. 12 quarters is also well short of the
-           2019-05..2025-07 window M1 covers -- check coverage before
-           relying on it.
+  1. /api/corporate-share-holdings-master?symbol=X returns a filing INDEX,
+     not holdings. Its only shareholding numbers are a top-level
+     promoter/public split; there is no mutual-fund field. What it does
+     carry per quarter is an `xbrl` URL.
+  2. Each XBRL filing covers ONE quarter and tags facts dimensionally: the
+     fact elements are generic (NumberOfShares,
+     ShareholdingAsAPercentageOfTotalNumberOfShares...) and carry a
+     contextRef; the *context* declares the MutualFundsOrUTIMember. So the
+     parse is: build context id -> members, keep contexts with the MF
+     member, then take facts pointing at them.
+  3. UNITS ARE FRACTIONS, NOT PERCENT, despite the tag name. Larsen &
+     Toubro 2026-06-30 reports 274,024,354 MF shares and
+     ShareholdingAsAPercentageOfTotalNumberOfShares = 0.201; L&T has
+     ~1.37bn shares outstanding, so 0.201 is 20.1% expressed as a
+     fraction. Taken literally it is wrong by 100x. This script stores the
+     raw value, the share count, and the implied total, so the scale is
+     checkable rather than assumed -- see the coverage report at the end.
 
-Everything is written to fail loudly: every request logs its HTTP status,
-and every raw response lands in data/raw/shareholding/_debug/ whether
-parsing succeeds or not, so an unexpected shape is visible immediately
-instead of producing an empty or wrong CSV.
+COVERAGE (the binding constraint on what M2 can claim):
+  NSE's index reaches back to 2021-09 only (21 quarters for LT).
+  Screener's page shows ~12 quarters, from 2023-09.
+  M1's liquidity panel is 2019-05..2025-07.
+  So no ownership source reaches COVID, and M2 Stage 1 is necessarily a
+  post-2021, single-regime analysis.
 
-Start with TICKER_LIMIT = 2 before running all ten.
+Screener remains as a secondary DII% series -- mutual funds blended with
+insurers, banks and other domestic institutions. Useful only to sanity
+check the MF numbers, not as the footprint variable itself.
 
-Output: data/raw/shareholding/{TICKER}.csv with columns
-[date, mutual_funds_pct, dii_total_pct]. Either column may be empty for a
-ticker if that source didn't come through -- read the summary table at the
-end.
+Output: data/raw/shareholding/{TICKER}.csv with
+[date, mf_pct, mf_shares, mf_holders, insurance_pct, implied_total_shares,
+ dii_total_pct_screener].
+Raw responses and every XBRL land in data/raw/shareholding/_debug/ and are
+reused on re-runs, so an interrupted run resumes instead of restarting.
 """
 import io
+import json
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pandas as pd
@@ -53,11 +63,14 @@ UNIVERSE = [
     "BHARTIARTL", "RELIANCE", "ICICIBANK", "ITC", "SBIN",
 ]
 
-# Set to 2 for a first run to check the sources respond; None to do all ten.
+# Start at 2 to confirm the sources behave, then set to None for all ten.
 TICKER_LIMIT = 2
 
 OUT_DIR = Path("data/raw/shareholding")
 DEBUG_DIR = OUT_DIR / "_debug"
+XBRL_DIR = DEBUG_DIR / "xbrl"
+
+REQUEST_PAUSE = 1.0  # seconds between requests -- ~210 XBRL fetches for 10 tickers
 
 HEADERS = {
     "User-Agent": (
@@ -68,6 +81,8 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
     "Referer": "https://www.nseindia.com/",
 }
+
+localname = lambda tag: tag.split("}")[-1]
 
 
 def log(msg):
@@ -80,10 +95,7 @@ def save_debug(name, text):
 
 
 def nse_session():
-    """
-    NSE 403s API calls that arrive without cookies from a prior page visit,
-    so hit the homepage first and keep the session.
-    """
+    """Prime a session on the homepage; NSE 403s API calls without cookies."""
     s = requests.Session()
     s.headers.update(HEADERS)
     try:
@@ -91,12 +103,12 @@ def nse_session():
         log(f"session priming: GET nseindia.com -> {home.status_code}")
     except requests.RequestException as e:
         log(f"session priming failed: {e}")
-    time.sleep(1)
+    time.sleep(REQUEST_PAUSE)
     return s
 
 
-def fetch_nse(symbol, session):
-    """Returns parsed JSON, or None. Always saves the raw response."""
+def fetch_index(symbol, session):
+    """The filing index: one record per quarter, each with an `xbrl` URL."""
     url = (
         "https://www.nseindia.com/api/corporate-share-holdings-master"
         f"?index=equities&symbol={symbol}"
@@ -104,132 +116,193 @@ def fetch_nse(symbol, session):
     try:
         r = session.get(url, timeout=20)
     except requests.RequestException as e:
-        log(f"[{symbol}] NSE request error: {e}")
-        return None
+        log(f"[{symbol}] index request error: {e}")
+        return []
 
-    log(f"[{symbol}] NSE -> {r.status_code}")
+    log(f"[{symbol}] index -> {r.status_code}")
     save_debug(f"nse_{symbol}.raw.txt", r.text)
-
     if r.status_code != 200:
-        log(f"[{symbol}] NSE body starts: {r.text[:150]!r}")
-        return None
+        return []
     try:
         payload = r.json()
     except ValueError:
-        log(f"[{symbol}] NSE returned non-JSON: {r.text[:150]!r}")
-        return None
+        log(f"[{symbol}] index returned non-JSON")
+        return []
 
-    # Print the shape so the schema is knowable after one run
-    if isinstance(payload, dict):
-        log(f"[{symbol}] NSE JSON top-level keys: {list(payload.keys())}")
-    elif isinstance(payload, list) and payload:
-        log(f"[{symbol}] NSE JSON list[0] keys: {list(payload[0].keys())}")
-    return payload
-
-
-def parse_nse(symbol, payload):
-    """
-    Best-effort parse into [date, mutual_funds_pct]. The field names below
-    are guesses -- if this returns None, the logged keys above and the
-    saved _debug/nse_{symbol}.raw.txt give the real shape to fix against.
-    """
-    if not payload:
-        return None
     records = payload if isinstance(payload, list) else payload.get("data", [])
-    if not records or not isinstance(records, list):
-        return None
+    records = [r_ for r_ in records if isinstance(r_, dict) and r_.get("xbrl")]
 
-    date_keys = ("date", "quarter", "period", "asOnDate", "submissionDate")
-    mf_keys = ("mutualFund", "mutual_fund_pct", "Mutual_Fund", "mf", "mutualFunds")
-
-    rows = []
+    # Quarters can appear twice when a filing is revised (LT has both
+    # 28-SEP-2023 and 30-SEP-2023). Keep the latest submission per quarter.
+    by_quarter = {}
     for rec in records:
-        if not isinstance(rec, dict):
+        d = pd.to_datetime(rec.get("date"), errors="coerce", dayfirst=True)
+        if pd.isna(d):
             continue
-        d = next((rec[k] for k in date_keys if k in rec), None)
-        mf = next((rec[k] for k in mf_keys if k in rec), None)
-        if d is not None and mf is not None:
-            rows.append({"date": d, "mutual_funds_pct": mf})
+        key = (d.year, d.quarter)
+        sub = pd.to_datetime(rec.get("submissionDate"), errors="coerce", dayfirst=True)
+        prev = by_quarter.get(key)
+        if prev is None or (sub is not pd.NaT and sub > prev[0]):
+            by_quarter[key] = (sub, d, rec)
 
-    if not rows:
-        log(f"[{symbol}] NSE payload had no recognizable date/MF fields")
+    out = [(d, rec) for _, (_, d, rec) in sorted(by_quarter.items())]
+    log(f"[{symbol}] {len(out)} quarters after dedup "
+        f"({out[0][0].date()} .. {out[-1][0].date()})" if out else f"[{symbol}] no quarters")
+    return out
+
+
+def fetch_xbrl(symbol, quarter_date, url, session):
+    """Download one quarter's XBRL, cached on disk so re-runs resume."""
+    XBRL_DIR.mkdir(parents=True, exist_ok=True)
+    cache = XBRL_DIR / f"{symbol}_{quarter_date.date()}.xml"
+    if cache.exists():
+        return cache.read_bytes()
+    try:
+        r = session.get(url, timeout=45)
+    except requests.RequestException as e:
+        log(f"[{symbol}] {quarter_date.date()} xbrl error: {e}")
+        return None
+    if r.status_code != 200:
+        log(f"[{symbol}] {quarter_date.date()} xbrl -> {r.status_code}")
+        return None
+    cache.write_bytes(r.content)
+    time.sleep(REQUEST_PAUSE)
+    return r.content
+
+
+def parse_xbrl(raw):
+    """
+    Pull the mutual-fund (and insurance, for cross-checking) figures out of
+    one quarterly filing.
+
+    Facts are generic and carry a contextRef; the context declares the
+    dimension member. So: contexts -> members, then facts by contextRef.
+    """
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
         return None
 
-    df = pd.DataFrame(rows)
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-    df["mutual_funds_pct"] = pd.to_numeric(
-        df["mutual_funds_pct"].astype(str).str.replace("%", "", regex=False),
-        errors="coerce",
-    )
-    return df.dropna(subset=["date"]).sort_values("date")
+    contexts = {}
+    for el in root.iter():
+        if localname(el.tag) != "context":
+            continue
+        members = [(x.text or "").strip() for x in el.iter()
+                   if localname(x.tag) == "explicitMember"]
+        instant = next(((x.text or "").strip() for x in el.iter()
+                        if localname(x.tag) == "instant"), None)
+        contexts[el.get("id")] = (instant, members)
+
+    def ctx_ids(needle):
+        return {cid for cid, (_, mems) in contexts.items()
+                if any(needle in m for m in mems)}
+
+    mf_ids = ctx_ids("MutualFundsOrUTI")
+    ins_ids = ctx_ids("InsuranceCompanies")
+    if not mf_ids:
+        return None
+
+    def facts_for(ids):
+        out = {}
+        for el in root.iter():
+            if el.get("contextRef") in ids:
+                out[localname(el.tag)] = (el.text or "").strip()
+        return out
+
+    mf = facts_for(mf_ids)
+    ins = facts_for(ins_ids)
+
+    def num(d, key):
+        try:
+            return float(d[key])
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    shares = num(mf, "NumberOfShares")
+    raw_pct = num(mf, "ShareholdingAsAPercentageOfTotalNumberOfShares")
+    instant = next((contexts[c][0] for c in mf_ids if contexts[c][0]), None)
+
+    # The tag says "percentage" but the value is a fraction (verified against
+    # L&T: 274,024,354 shares / 0.201 => ~1.36bn, its actual share count).
+    # Store the implied total so that reading stays falsifiable per row.
+    implied_total = (shares / raw_pct) if (shares and raw_pct) else None
+
+    return {
+        "date": pd.to_datetime(instant, errors="coerce"),
+        "mf_pct": raw_pct * 100 if raw_pct is not None else None,
+        "mf_shares": shares,
+        "mf_holders": num(mf, "NumberOfShareholders"),
+        "insurance_pct": (num(ins, "ShareholdingAsAPercentageOfTotalNumberOfShares") or 0) * 100
+                          if ins else None,
+        "implied_total_shares": implied_total,
+    }
 
 
 def fetch_screener(symbol):
-    """
-    Screener.in public page -> [date, dii_total_pct]. Tries the plain and
-    consolidated URLs. Returns None if neither yields a DII table.
-    """
+    """Secondary DII% series -- sanity check only, not the footprint variable."""
     for suffix in ("", "consolidated/"):
         url = f"https://www.screener.in/company/{symbol}/{suffix}"
         try:
             r = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=20)
         except requests.RequestException as e:
-            log(f"[{symbol}] Screener request error: {e}")
+            log(f"[{symbol}] screener error: {e}")
             continue
-
-        log(f"[{symbol}] Screener {url} -> {r.status_code}")
+        log(f"[{symbol}] screener {url} -> {r.status_code}")
         save_debug(f"screener_{symbol}{'_cons' if suffix else ''}.raw.html", r.text)
         if r.status_code != 200:
             continue
-
         try:
             tables = pd.read_html(io.StringIO(r.text), match="DII")
         except ValueError:
-            log(f"[{symbol}] no table matching 'DII' on {url}")
             continue
         if not tables:
             continue
-
         wide = tables[0]
         wide = wide.set_index(wide.columns[0])
-        dii_rows = [i for i in wide.index if "DII" in str(i).upper()]
-        if not dii_rows:
+        rows = [i for i in wide.index if "DII" in str(i).upper()]
+        if not rows:
             continue
-
-        series = wide.loc[dii_rows[0]]
-        out = series.reset_index()
-        out.columns = ["quarter_label", "dii_total_pct"]
+        out = wide.loc[rows[0]].reset_index()
+        out.columns = ["quarter_label", "dii_total_pct_screener"]
         out["date"] = pd.to_datetime(out["quarter_label"], format="%b %Y", errors="coerce")
-        out["dii_total_pct"] = pd.to_numeric(
-            out["dii_total_pct"].astype(str).str.replace("%", "", regex=False),
-            errors="coerce",
-        )
-        out = out.dropna(subset=["date"])[["date", "dii_total_pct"]]
+        out["dii_total_pct_screener"] = pd.to_numeric(
+            out["dii_total_pct_screener"].astype(str).str.replace("%", "", regex=False),
+            errors="coerce")
+        out = out.dropna(subset=["date"])[["date", "dii_total_pct_screener"]]
         if not out.empty:
             return out.sort_values("date")
     return None
 
 
 def fetch_ticker(symbol, session):
-    nse_df = parse_nse(symbol, fetch_nse(symbol, session))
-    time.sleep(2)  # be polite; avoid tripping rate limits
+    quarters = fetch_index(symbol, session)
+    rows = []
+    for qdate, rec in quarters:
+        raw = fetch_xbrl(symbol, qdate, rec["xbrl"], session)
+        if raw is None:
+            continue
+        parsed = parse_xbrl(raw)
+        if parsed is None:
+            log(f"[{symbol}] {qdate.date()}: no MF context in filing")
+            continue
+        if pd.isna(parsed["date"]):
+            parsed["date"] = qdate
+        rows.append(parsed)
+    log(f"[{symbol}] parsed {len(rows)}/{len(quarters)} quarters")
+
+    mf_df = pd.DataFrame(rows).sort_values("date") if rows else pd.DataFrame(
+        columns=["date", "mf_pct", "mf_shares", "mf_holders",
+                 "insurance_pct", "implied_total_shares"])
+
     screener_df = fetch_screener(symbol)
-    time.sleep(1)
-
-    if nse_df is None and screener_df is None:
-        log(f"[{symbol}] neither source produced data -- see {DEBUG_DIR}")
-        return pd.DataFrame(columns=["date", "mutual_funds_pct", "dii_total_pct"])
-
-    if nse_df is None:
-        merged = screener_df.copy()
-        merged["mutual_funds_pct"] = pd.NA
-    elif screener_df is None:
-        merged = nse_df.copy()
-        merged["dii_total_pct"] = pd.NA
-    else:
-        merged = nse_df.merge(screener_df, on="date", how="outer")
-
-    return merged[["date", "mutual_funds_pct", "dii_total_pct"]].sort_values("date")
+    if screener_df is not None and not mf_df.empty:
+        # Quarter-end dates differ slightly between sources; align on period.
+        mf_df["_q"] = mf_df["date"].dt.to_period("Q")
+        screener_df["_q"] = screener_df["date"].dt.to_period("Q")
+        mf_df = mf_df.merge(screener_df.drop(columns="date"), on="_q", how="left").drop(columns="_q")
+    elif screener_df is not None:
+        mf_df = screener_df
+    return mf_df
 
 
 def main():
@@ -243,17 +316,25 @@ def main():
         print(f"=== {symbol} ===", flush=True)
         df = fetch_ticker(symbol, session)
         df.to_csv(OUT_DIR / f"{symbol}.csv", index=False)
+        has_mf = "mf_pct" in df and df["mf_pct"].notna().any()
         summary.append({
             "ticker": symbol,
-            "rows": len(df),
-            "mf_pct": bool(len(df) and df["mutual_funds_pct"].notna().any()),
-            "dii_pct": bool(len(df) and df["dii_total_pct"].notna().any()),
+            "quarters": len(df),
+            "from": str(df["date"].min().date()) if len(df) else "-",
+            "to": str(df["date"].max().date()) if len(df) else "-",
+            "mf_pct_range": (f"{df['mf_pct'].min():.2f}-{df['mf_pct'].max():.2f}"
+                             if has_mf else "-"),
         })
 
     print("\nSummary")
-    print("-" * 65)
+    print("-" * 72)
     print(pd.DataFrame(summary).to_string(index=False))
-    print(f"\nRaw responses: {DEBUG_DIR}")
+    print(
+        "\nSanity check: mf_pct should look like a real ownership stake (a few "
+        "percent to ~30), and implied_total_shares should be stable across "
+        "quarters and match the company's actual share count. If mf_pct comes "
+        "out ~100x too small, the fraction-vs-percent assumption has flipped."
+    )
     if TICKER_LIMIT:
         print(f"Only {TICKER_LIMIT} tickers run. Set TICKER_LIMIT = None for all {len(UNIVERSE)}.")
 
