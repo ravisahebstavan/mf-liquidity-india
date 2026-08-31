@@ -26,23 +26,28 @@ class DuckDBEngine:
     def _register_views(self):
         m2_panel = self.data_dir / "m2_monthly_panel.parquet"
         if m2_panel.exists():
-            self.con.execute(f"CREATE VIEW IF NOT EXISTS monthly_panel AS SELECT * FROM read_parquet('{m2_panel.as_posix()}')")
+            df_m2 = pd.read_parquet(m2_panel)
+            self.con.register("monthly_panel", df_m2)
             
         m3_hhi = self.data_dir / "m3_hhi_panel.parquet"
         if m3_hhi.exists():
-            self.con.execute(f"CREATE VIEW IF NOT EXISTS hhi_panel AS SELECT * FROM read_parquet('{m3_hhi.as_posix()}')")
+            df_m3 = pd.read_parquet(m3_hhi)
+            self.con.register("hhi_panel", df_m3)
             
         m4_irf = self.data_dir / "m4_dynamics_irf.parquet"
         if m4_irf.exists():
-            self.con.execute(f"CREATE VIEW IF NOT EXISTS irf_dynamics AS SELECT * FROM read_parquet('{m4_irf.as_posix()}')")
+            df_m4 = pd.read_parquet(m4_irf)
+            self.con.register("irf_dynamics", df_m4)
 
-    def query(self, sql_query: str) -> pd.DataFrame:
-        """Execute vectorized SQL query and return pandas DataFrame."""
+    def query(self, sql_query: str, params: Optional[List] = None) -> pd.DataFrame:
+        """Execute parameterized vectorized SQL query and return pandas DataFrame."""
+        if params:
+            return self.con.execute(sql_query, params).df()
         return self.con.execute(sql_query).df()
 
     def get_ticker_summary(self, ticker: str) -> Dict:
-        """Retrieve high-performance aggregate stats for single asset."""
-        query_sql = f"""
+        """Retrieve high-performance aggregate stats for single asset using parameterized query."""
+        query_sql = """
         SELECT 
             ticker,
             AVG(mutual_funds_pct) AS avg_mf_pct,
@@ -52,10 +57,10 @@ class DuckDBEngine:
             AVG(corwin_schultz_spread) AS avg_cs_spread,
             AVG(monthly_volume) AS avg_volume
         FROM monthly_panel
-        WHERE ticker = '{ticker}'
+        WHERE ticker = ?
         GROUP BY ticker
         """
-        df = self.con.execute(query_sql).df()
+        df = self.con.execute(query_sql, [ticker]).df()
         if len(df) > 0:
             return df.iloc[0].to_dict()
         return {}
