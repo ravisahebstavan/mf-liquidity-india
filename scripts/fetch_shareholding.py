@@ -1,54 +1,50 @@
 """
 Fetch quarterly shareholding-pattern data for the M1 pilot UNIVERSE.
 
-IMPORTANT — this is untested. It was written in an environment with zero
-network access (every request from that sandbox to NSE, Screener, BSE,
-even google.com, was blocked at the network layer), so nothing here has
-been run against the live sites. Run it in Colab (or anywhere with normal
-internet access), not in that sandbox.
+Standalone: no repo imports, so it runs either as
+`python scripts/fetch_shareholding.py` or pasted straight into a Colab cell.
 
-It is written to fail loudly rather than silently: every request prints
-its HTTP status and the raw response is saved to
-data/raw/shareholding/_debug/ regardless of whether parsing succeeds, so
-if a source is blocking or has changed shape, that's visible immediately
-instead of producing an empty or wrong CSV.
+READ THIS FIRST -- this is untested against the live sites. It was written
+in a sandbox with no network access at all (NSE, Screener, BSE, AMFI and
+even google.com are blocked at the proxy), so the request handling is
+best-effort and the NSE JSON field names are a guess. It is deliberately
+written to fail loudly: every request logs its HTTP status, and every raw
+response is written to data/raw/shareholding/_debug/ whether parsing works
+or not. If a source returns something unexpected, that file tells us the
+real shape and the parser gets fixed against it -- rather than quietly
+emitting an empty or wrong CSV.
+
+Start with TICKER_LIMIT = 2 to see whether the sources respond at all
+before running all ten.
 
 Strategy, in order:
   1. NSE's corporate-shareholding API, with a session primed by visiting
-     the homepage first. NSE's own m1_nse_blocker_report.json documents a
-     prior attempt failing with "requires browser-like session with JS
-     cookies" -- that smells like a request made without first visiting
-     nseindia.com to pick up session cookies, which is what this does
-     differently. It may still fail; NSE is known to be aggressive about
-     blocking scripted access even with cookies.
-  2. Screener.in's public company page as a fallback / cross-check. No
-     login required for the visible history. Gives DII% (Mutual Funds
-     blended with insurers/banks/FIs), not MF-specific -- useful as the
-     fast proxy discussed with the user, not the precise final number.
+     the homepage first for cookies. data/final/m1_nse_blocker_report.json
+     records an earlier attempt failing with "requires browser-like session
+     with JS cookies", which is what a request without that priming step
+     looks like. It may still fail -- NSE blocks scripted access hard.
+  2. Screener.in's public company page as fallback. No login needed for the
+     visible history. Yields DII% -- mutual funds blended with insurers,
+     banks and other domestic institutions -- so it is the fast proxy, not
+     the MF-specific number the research framework actually calls for.
 
-Output: one CSV per ticker in data/raw/shareholding/{TICKER}.csv with
-columns [date, mutual_funds_pct, dii_total_pct, source]. Either value
-column may be all-NaN for a given ticker if that source didn't come
-through -- check the printed summary at the end.
+Output: data/raw/shareholding/{TICKER}.csv with columns
+[date, mutual_funds_pct, dii_total_pct]. Either column may be empty for a
+ticker if that source didn't come through -- read the summary table at the
+end.
 """
-import json
 import time
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-from config.settings import SHAREHOLDING_DIR, NSE_HEADERS
-from src.utils.logging import get_logger
-
-logger = get_logger(__name__)
-
 try:
     import lxml  # noqa: F401 -- pd.read_html needs an HTML parser backend
 except ImportError:
     raise ImportError(
-        "pd.read_html (used for the Screener fallback) needs lxml. "
-        "Usually preinstalled in Colab; if not, run `pip install lxml` first."
+        "pd.read_html (Screener fallback) needs lxml. "
+        "Usually preinstalled in Colab; otherwise run `pip install lxml`."
     )
 
 UNIVERSE = [
@@ -56,174 +52,209 @@ UNIVERSE = [
     "BHARTIARTL", "RELIANCE", "ICICIBANK", "ITC", "SBIN",
 ]
 
-DEBUG_DIR = SHAREHOLDING_DIR / "_debug"
+# Set to 2 for a first run to check the sources respond; None to do all ten.
+TICKER_LIMIT = 2
+
+OUT_DIR = Path("data/raw/shareholding")
+DEBUG_DIR = OUT_DIR / "_debug"
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.nseindia.com/",
+}
 
 
-def nse_session() -> requests.Session:
+def log(msg):
+    print(f"  {msg}", flush=True)
+
+
+def save_debug(name, text):
+    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+    (DEBUG_DIR / name).write_text(text[:200000], encoding="utf-8")
+
+
+def nse_session():
     """
-    Prime a session by visiting the NSE homepage first. NSE's API 403s
-    most requests that don't carry cookies from a prior page visit --
-    this is the step a naive `requests.get(api_url)` skips.
+    NSE 403s API calls that arrive without cookies from a prior page visit,
+    so hit the homepage first and keep the session.
     """
     s = requests.Session()
-    s.headers.update(NSE_HEADERS)
-    home = s.get("https://www.nseindia.com", timeout=15)
-    logger.info("Session priming: GET / -> %d", home.status_code)
+    s.headers.update(HEADERS)
+    try:
+        home = s.get("https://www.nseindia.com", timeout=20)
+        log(f"session priming: GET nseindia.com -> {home.status_code}")
+    except requests.RequestException as e:
+        log(f"session priming failed: {e}")
     time.sleep(1)
     return s
 
 
-def fetch_nse_shareholding(symbol: str, session: requests.Session) -> dict | None:
-    """
-    Attempt NSE's shareholding endpoint for one symbol. Saves the raw
-    response to DEBUG_DIR regardless of outcome -- inspect it if the
-    parse below doesn't find what it expects; NSE's exact JSON shape
-    could not be verified from the sandbox this was written in.
-    """
-    url = f"https://www.nseindia.com/api/corporate-share-holdings-master?index=equities&symbol={symbol}"
-    r = session.get(url, timeout=15)
-    logger.info("[%s] NSE GET %s -> %d", symbol, url, r.status_code)
+def fetch_nse(symbol, session):
+    """Returns parsed JSON, or None. Always saves the raw response."""
+    url = (
+        "https://www.nseindia.com/api/corporate-share-holdings-master"
+        f"?index=equities&symbol={symbol}"
+    )
+    try:
+        r = session.get(url, timeout=20)
+    except requests.RequestException as e:
+        log(f"[{symbol}] NSE request error: {e}")
+        return None
 
-    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
-    debug_path = DEBUG_DIR / f"nse_{symbol}.raw.txt"
-    debug_path.write_text(r.text[:20000], encoding="utf-8")
+    log(f"[{symbol}] NSE -> {r.status_code}")
+    save_debug(f"nse_{symbol}.raw.txt", r.text)
 
     if r.status_code != 200:
-        logger.warning("[%s] NSE non-200, first 200 chars: %r", symbol, r.text[:200])
+        log(f"[{symbol}] NSE body starts: {r.text[:150]!r}")
         return None
     try:
-        return r.json()
+        payload = r.json()
     except ValueError:
-        logger.warning("[%s] NSE response wasn't JSON, first 200 chars: %r", symbol, r.text[:200])
+        log(f"[{symbol}] NSE returned non-JSON: {r.text[:150]!r}")
         return None
 
+    # Print the shape so the schema is knowable after one run
+    if isinstance(payload, dict):
+        log(f"[{symbol}] NSE JSON top-level keys: {list(payload.keys())[:12]}")
+    elif isinstance(payload, list) and payload:
+        log(f"[{symbol}] NSE JSON list[0] keys: {list(payload[0].keys())[:12]}")
+    return payload
 
-def parse_nse_shareholding(symbol: str, payload) -> pd.DataFrame | None:
+
+def parse_nse(symbol, payload):
     """
-    Best-effort parse of the NSE response into [date, mutual_funds_pct].
-    This is the part most likely to need adjustment once you can see a
-    real payload -- the field names below are a guess. If this returns
-    None, open data/raw/shareholding/_debug/nse_{symbol}.raw.txt and
-    send me its structure so I can fix the parser against the real shape.
+    Best-effort parse into [date, mutual_funds_pct]. The field names below
+    are guesses -- if this returns None, the logged keys above and the
+    saved _debug/nse_{symbol}.raw.txt give the real shape to fix against.
     """
     if not payload:
         return None
     records = payload if isinstance(payload, list) else payload.get("data", [])
-    if not records:
+    if not records or not isinstance(records, list):
         return None
+
+    date_keys = ("date", "quarter", "period", "asOnDate", "submissionDate")
+    mf_keys = ("mutualFund", "mutual_fund_pct", "Mutual_Fund", "mf", "mutualFunds")
 
     rows = []
     for rec in records:
-        date_val = rec.get("date") or rec.get("quarter") or rec.get("period")
-        mf_val = rec.get("mutualFund") or rec.get("mutual_fund_pct") or rec.get("Mutual_Fund")
-        if date_val is not None and mf_val is not None:
-            rows.append({"date": date_val, "mutual_funds_pct": mf_val})
+        if not isinstance(rec, dict):
+            continue
+        d = next((rec[k] for k in date_keys if k in rec), None)
+        mf = next((rec[k] for k in mf_keys if k in rec), None)
+        if d is not None and mf is not None:
+            rows.append({"date": d, "mutual_funds_pct": mf})
 
     if not rows:
-        logger.warning("[%s] NSE payload had no recognizable date/MF fields", symbol)
+        log(f"[{symbol}] NSE payload had no recognizable date/MF fields")
         return None
 
     df = pd.DataFrame(rows)
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
     df["mutual_funds_pct"] = pd.to_numeric(
-        df["mutual_funds_pct"].astype(str).str.replace("%", ""), errors="coerce"
+        df["mutual_funds_pct"].astype(str).str.replace("%", "", regex=False),
+        errors="coerce",
     )
-    return df.dropna(subset=["date"])
+    return df.dropna(subset=["date"]).sort_values("date")
 
 
-def fetch_screener_shareholding(symbol: str) -> pd.DataFrame | None:
+def fetch_screener(symbol):
     """
-    Fallback: Screener.in's public company page. No login needed for the
-    visible history. Returns a wide table (rows=category, cols=quarter)
-    if found, transposed to long format with a 'DIIs' row mapped to
-    dii_total_pct. This does not separate Mutual Funds from other DIIs.
+    Screener.in public page -> [date, dii_total_pct]. Tries the plain and
+    consolidated URLs. Returns None if neither yields a DII table.
     """
-    url = f"https://www.screener.in/company/{symbol}/"
-    headers = {"User-Agent": NSE_HEADERS["User-Agent"]}
-    r = requests.get(url, headers=headers, timeout=15)
-    logger.info("[%s] Screener GET %s -> %d", symbol, url, r.status_code)
+    for suffix in ("", "consolidated/"):
+        url = f"https://www.screener.in/company/{symbol}/{suffix}"
+        try:
+            r = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=20)
+        except requests.RequestException as e:
+            log(f"[{symbol}] Screener request error: {e}")
+            continue
 
-    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
-    (DEBUG_DIR / f"screener_{symbol}.raw.html").write_text(r.text, encoding="utf-8")
+        log(f"[{symbol}] Screener {url} -> {r.status_code}")
+        save_debug(f"screener_{symbol}{'_cons' if suffix else ''}.raw.html", r.text)
+        if r.status_code != 200:
+            continue
 
-    if r.status_code != 200:
-        logger.warning("[%s] Screener non-200", symbol)
-        return None
+        try:
+            tables = pd.read_html(r.text, match="DII")
+        except ValueError:
+            log(f"[{symbol}] no table matching 'DII' on {url}")
+            continue
+        if not tables:
+            continue
 
-    try:
-        tables = pd.read_html(r.text, match="DIIs")
-    except ValueError:
-        logger.warning("[%s] No table containing 'DIIs' found on the page", symbol)
-        return None
-    if not tables:
-        return None
+        wide = tables[0]
+        wide = wide.set_index(wide.columns[0])
+        dii_rows = [i for i in wide.index if "DII" in str(i).upper()]
+        if not dii_rows:
+            continue
 
-    wide = tables[0].set_index(tables[0].columns[0])
-    dii_row = wide.loc[[i for i in wide.index if "DII" in str(i)]]
-    if dii_row.empty:
-        return None
-    dii_row = dii_row.iloc[0]
-
-    long_df = dii_row.reset_index()
-    long_df.columns = ["quarter_label", "dii_total_pct"]
-    long_df["date"] = pd.to_datetime(long_df["quarter_label"], format="%b %Y", errors="coerce")
-    long_df["dii_total_pct"] = pd.to_numeric(
-        long_df["dii_total_pct"].astype(str).str.replace("%", ""), errors="coerce"
-    )
-    return long_df.dropna(subset=["date"])[["date", "dii_total_pct"]]
+        series = wide.loc[dii_rows[0]]
+        out = series.reset_index()
+        out.columns = ["quarter_label", "dii_total_pct"]
+        out["date"] = pd.to_datetime(out["quarter_label"], format="%b %Y", errors="coerce")
+        out["dii_total_pct"] = pd.to_numeric(
+            out["dii_total_pct"].astype(str).str.replace("%", "", regex=False),
+            errors="coerce",
+        )
+        out = out.dropna(subset=["date"])[["date", "dii_total_pct"]]
+        if not out.empty:
+            return out.sort_values("date")
+    return None
 
 
-def fetch_ticker(ticker: str, session: requests.Session) -> pd.DataFrame:
-    nse_payload = fetch_nse_shareholding(ticker, session)
-    nse_df = parse_nse_shareholding(ticker, nse_payload)
-    time.sleep(2)  # be polite between requests -- avoid tripping rate limits
-
-    screener_df = fetch_screener_shareholding(ticker)
+def fetch_ticker(symbol, session):
+    nse_df = parse_nse(symbol, fetch_nse(symbol, session))
+    time.sleep(2)  # be polite; avoid tripping rate limits
+    screener_df = fetch_screener(symbol)
     time.sleep(1)
 
-    frames = []
-    if nse_df is not None and not nse_df.empty:
-        nse_df["source"] = "nse"
-        frames.append(nse_df)
-    if screener_df is not None and not screener_df.empty:
-        screener_df["source"] = "screener"
-        frames.append(screener_df)
+    if nse_df is None and screener_df is None:
+        log(f"[{symbol}] neither source produced data -- see {DEBUG_DIR}")
+        return pd.DataFrame(columns=["date", "mutual_funds_pct", "dii_total_pct"])
 
-    if not frames:
-        logger.warning("[%s] Neither source produced data -- check %s", ticker, DEBUG_DIR)
-        return pd.DataFrame(columns=["date", "mutual_funds_pct", "dii_total_pct", "source"])
-
-    merged = frames[0]
-    for f in frames[1:]:
-        merged = merged.merge(f, on="date", how="outer", suffixes=("", "_dup"))
-    for col in ["mutual_funds_pct", "dii_total_pct"]:
-        if col not in merged.columns:
-            merged[col] = pd.NA
+    if nse_df is None:
+        merged = screener_df.copy()
+        merged["mutual_funds_pct"] = pd.NA
+    elif screener_df is None:
+        merged = nse_df.copy()
+        merged["dii_total_pct"] = pd.NA
+    else:
+        merged = nse_df.merge(screener_df, on="date", how="outer")
 
     return merged[["date", "mutual_funds_pct", "dii_total_pct"]].sort_values("date")
 
 
 def main():
-    SHAREHOLDING_DIR.mkdir(parents=True, exist_ok=True)
-    session = nse_session()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    tickers = UNIVERSE[:TICKER_LIMIT] if TICKER_LIMIT else UNIVERSE
+    print(f"Fetching {len(tickers)} of {len(UNIVERSE)} tickers -> {OUT_DIR}/\n")
 
+    session = nse_session()
     summary = []
-    for ticker in UNIVERSE:
-        logger.info("=== %s ===", ticker)
-        df = fetch_ticker(ticker, session)
-        out_path = SHAREHOLDING_DIR / f"{ticker}.csv"
-        df.to_csv(out_path, index=False)
+    for symbol in tickers:
+        print(f"=== {symbol} ===", flush=True)
+        df = fetch_ticker(symbol, session)
+        df.to_csv(OUT_DIR / f"{symbol}.csv", index=False)
         summary.append({
-            "ticker": ticker,
+            "ticker": symbol,
             "rows": len(df),
-            "has_mf_pct": df["mutual_funds_pct"].notna().any() if len(df) else False,
-            "has_dii_pct": df["dii_total_pct"].notna().any() if len(df) else False,
+            "mf_pct": bool(len(df) and df["mutual_funds_pct"].notna().any()),
+            "dii_pct": bool(len(df) and df["dii_total_pct"].notna().any()),
         })
 
-    print("\nSummary:")
+    print("\nSummary")
     print("-" * 65)
     print(pd.DataFrame(summary).to_string(index=False))
-    print(f"\nRaw responses saved to {DEBUG_DIR} for anything that needs re-parsing.")
+    print(f"\nRaw responses: {DEBUG_DIR}")
+    if TICKER_LIMIT:
+        print(f"Only {TICKER_LIMIT} tickers run. Set TICKER_LIMIT = None for all {len(UNIVERSE)}.")
 
 
 if __name__ == "__main__":
