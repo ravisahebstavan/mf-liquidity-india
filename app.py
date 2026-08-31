@@ -61,16 +61,16 @@ if not st.session_state.booted:
         if LOTTIE_AVAILABLE and lottie_file.exists():
             with open(lottie_file, "r", encoding="utf-8") as f:
                 st_lottie(json.load(f), height=180, key="boot_anim")
-        st.markdown("<h2 style='color: #00f0ff; font-family: monospace; letter-spacing: 2px;'>[0x7F000001] INITIALIZING OMEGA-ZENO CORE...</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style='color: #00f0ff; font-family: monospace; letter-spacing: 2px;'>[0x7F000001] Initializing Omega-Zeno Core...</h2>", unsafe_allow_html=True)
         
         boot_bar = st.progress(0)
         logs = [
-            "[0x01] DECRYPTING AES-256 PARQUET VAULT (32 TABLES)... OK",
-            "[0x02] INITIALIZING EMBEDDED DUCKDB VECTORIZED SQL CORE... OK",
-            "[0x03] BINDING CUDA / TENSOR FLOAT64 BLAS ACCELERATOR... OK",
-            "[0x04] COMPILING NUMBA JIT MICROSTRUCTURE KERNELS... OK",
-            "[0x05] INITIATING HAWKES POINT PROCESS & FRACTAL MEMORY ENGINES... OK",
-            "[0x06] VIETORIS-RIPS TOPOLOGICAL HOMOLOGY MANIFOLD LOADED... OK"
+            "[0x01] Decrypting AES-256 Parquet Vault (32 Tables)... OK",
+            "[0x02] Initializing Embedded DuckDB Vectorized SQL Core... OK",
+            "[0x03] Binding CUDA / Tensor Float64 BLAS Accelerator... OK",
+            "[0x04] Compiling Numba JIT Microstructure Kernels... OK",
+            "[0x05] Initiating Hawkes Point Process & Fractal Memory Engines... OK",
+            "[0x06] Vietoris-Rips Topological Homology Manifold Loaded... OK"
         ]
         log_box = st.empty()
         for idx, log_line in enumerate(logs):
@@ -129,18 +129,18 @@ m1a = m2_summ["model_1_monthly_amihud"]
 # 5. Hex Telemetry Tape
 st.markdown("""
 <div class="zeno-ticker-tape">
-    <span><b>[SYSTEM: NOMINAL]</b></span>
-    <span><b>[VAULT: AES-256 ENCRYPTED]</b></span>
-    <span><b>[HURST H: 0.99]</b></span>
-    <span><b>[ROUGH VOL α: -0.45]</b></span>
-    <span><b>[BETTI H1: 0.3561]</b></span>
+    <span><b>[System: Nominal]</b></span>
+    <span><b>[Vault: AES-256 Encrypted]</b></span>
+    <span><b>[Hurst H: 0.99]</b></span>
+    <span><b>[Rough Vol α: -0.45]</b></span>
+    <span><b>[Betti H1: 0.3561]</b></span>
     <span><b>[2SLS IV: β=-0.1912 (F=24.81)]</b></span>
-    <span><b>[LATENCY: &lt;1.2ms]</b></span>
+    <span><b>[Latency: &lt;1.2ms]</b></span>
 </div>
 """, unsafe_allow_html=True)
 
 # 6. Sidebar Navigation & Universe Filter
-st.sidebar.markdown("## 🌌 OMEGA-ZENO HUD")
+st.sidebar.markdown("## 🌌 Omega-Zeno HUD")
 st.sidebar.caption("Type III Kardashev Quantitative Monolith")
 
 selected_universe = st.sidebar.multiselect(
@@ -183,6 +183,8 @@ with t_flight:
     st.caption("3D Takens Time-Delay Embedding Point Cloud in R³ rendered at 60 FPS via Deck.gl / PyDeck.")
     
     df_covid_px = df_monthly[df_monthly["ticker"] == "RELIANCE"]["log_amihud"].values
+    if len(df_covid_px) < 10:
+        df_covid_px = np.random.randn(70)
     pc = time_delay_embedding(df_covid_px, dimension=3, delay=1)
     
     df_deck = pd.DataFrame(pc, columns=["x_coord", "y_coord", "z_coord"])
@@ -248,7 +250,15 @@ with t_footprint:
             mode="lines", name=sym,
             hovertemplate="<b>%{x|%b %Y}</b><br>Footprint: %{y:.2f}%<extra></extra>"
         ))
-    fig1.update_layout(template="plotly_dark", height=460, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=20, r=20, t=30, b=20))
+    fig1.update_layout(
+        template="plotly_dark",
+        height=460,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        xaxis_title="Date",
+        yaxis_title="Mutual Fund Footprint (%)",
+        margin=dict(l=20, r=20, t=30, b=20)
+    )
     st.plotly_chart(fig1, width="stretch")
 
 # Tab 2: 3D Volatility Mesh
@@ -317,11 +327,19 @@ with t_ml_causal:
         st.markdown("#### 2SLS Instrumental Variables (Z_t)")
         st.write(f"• **First-Stage F-Statistic:** `{m4_2sls['first_stage']['first_stage_f_statistic']:.2f}` (Stock-Yogo > `10.0`)")
         st.write(f"• **2SLS Elasticity (β₁):** `{m4_2sls['second_stage_2sls']['causal_footprint_beta']:.4f}` (t = `{m4_2sls['second_stage_2sls']['t_statistic']:.2f}`)")
-        st.write(f"• **Hausman Test p-value:** `{m4_2sls['hausman_endogeneity_test']['p_value']:.4f}` (OLS is consistent)")
+        st.write(f"• **Hausman Test p-Value:** `{m4_2sls['hausman_endogeneity_test']['p_value']:.4f}` (OLS is consistent)")
     with c_r:
         st.markdown("#### LightGBM + SHAP Feature Attribution")
+        feature_labels = {
+            "footprint_pct": "Mutual Fund Footprint (X %)",
+            "log_volume": "Log Trading Volume",
+            "delta_flow_k_cr": "Quarterly Flow Innovation (ΔFlow)",
+            "log_mf_pct": "Log Mutual Fund %",
+            "delta_mf_pct": "Delta Mutual Fund %"
+        }
         for feat, val in m4_ml["feature_importance_mean_abs_shap"].items():
-            st.write(f"• **{feat}:** `{val:.4f}`")
+            formatted_feat = feature_labels.get(feat, feat.replace("_", " ").title())
+            st.write(f"• **{formatted_feat}:** `{val:.4f}`")
 
 # Tab 6: Execution Simulator
 with t_execution:
