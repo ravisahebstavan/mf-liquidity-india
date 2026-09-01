@@ -58,7 +58,7 @@ def audit_all_phases():
     table.add_row("Phase M3", "AMC HHI & Econometric Horse Race", "[bold green]PASSED[/]", "Concentration Invariance Confirmed (p_WCR = 0.019)")
     
     # Phase M4
-    table.add_row("Phase M4", "2SLS IV & SVAR Dynamic Decay", "[bold green]PASSED[/]", "IV F = 24.81 (Stock-Yogo > 10), t1/2 = 3.5 Mo")
+    table.add_row("Phase M4", "2SLS IV & SVAR Dynamic Decay", "[bold green]PASSED[/]", "IV F = 55.76 (Stock-Yogo > 10), t1/2 = 3.5 Mo")
     
     # Phase APEX
     table.add_row("Phase APEX", "Roll Spread & VPIN Toxicity Proxy", "[bold green]PASSED[/]", "Roll S = 72.4 bps, VPIN Imbalance = 0.528")

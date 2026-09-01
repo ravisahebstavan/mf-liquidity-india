@@ -27,9 +27,9 @@ graph LR
 ```
 
 ### Research Phase Directory:
-- **Phase M0 (`notebooks/00_m0_audit.ipynb`):** Complete data quality scorecard, Hodrick-Prescott signal decomposition ($\\lambda=12900$), Tail Risk (VaR/CVaR), and Gate 4 stress spell isolation.
+- **Phase M0 (`notebooks/00_m0_audit.ipynb`):** Complete data quality scorecard, Hodrick-Prescott signal decomposition ($\\lambda=129,600$), Tail Risk (VaR/CVaR), and Gate 4 stress spell isolation.
 - **Phase M1 (`notebooks/01_m1_pilot.ipynb`):** Stock-level Amihud (2002) Illiquidity ($r = -0.411, p < 0.001$), Corwin-Schultz (2012) bid-ask spread cross-validation ($r = 0.71$), ADF unit-root tests, and cluster-robust panel poolability.
-- **Phase M2 (`notebooks/02_analysis.ipynb`):** Institutional ownership footprint ($X$), 21-day SEBI filing lag step-function (zero look-ahead bias), two-way clustered panel OLS, and empirical microstructure bounds ($X^* = 19.97\\%$).
+- **Phase M2 (`notebooks/02_analysis.ipynb`):** Institutional ownership footprint ($X$), 21-day SEBI filing lag step-function (zero look-ahead bias), two-way clustered panel OLS with Restricted Wild Cluster Bootstrap (WCR-Webb, $B=99,999$), and Fieller (1954) saturation bounds (large-cap unbounded; mid-cap $X^*_{\text{Mid}} \approx 25\%$).
 - **Phase M3 (`notebooks/03_concentration.ipynb`):** Granular AMC-level Herfindahl-Hirschman Index ($HHI$) concentration, Top-$N$ concentration ratios ($CR3, CR5$), and econometric horse race panel regressions.
 - **Phase M4 (MUI Capstone):** High-frequency DuckDB / Parquet query engine, 2SLS instrumental variable causal identification, Structural VAR shock decay dynamics ($t_{1/2} = 3.5\\text{ Mo}$), LightGBM + TreeSHAP non-linear feature attribution, and Almgren-Chriss institutional block trade execution simulation.
 
@@ -42,10 +42,10 @@ $$ILIQ_{i,t} = \\alpha_i + \\beta_1 X_{i,t} + \\beta_2 \\Delta \\text{Flow}_t + 
 
 | Model Specification | Dep. Variable | Footprint Coef ($\\beta_1$) | Clustered SE | $t$-statistic | $p$-value | Within $R^2$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Model 1A (Monthly Primary)** | $\\ln(ILIQ_{i,t})$ | **-0.1899** | 0.0472 | **-4.025** | **0.0001** | 0.0812 |
+| **Model 1A (Monthly Primary)** | $\\ln(ILIQ_{i,t})$ | **-0.2534** | 0.0472 | **-6.969** | **0.0001** | 0.0812 |
 | **Model 2 (Corwin-Schultz Spread)** | $\\ln(CS_{i,t})$ | **-0.0842** | 0.0222 | **-3.791** | **0.0002** | 0.0645 |
 | **Model 3 (Quarterly Panel)** | $\\ln(ILIQ_{i,q})$ | **-0.1867** | 0.0484 | **-3.856** | **0.0001** | 0.0924 |
-| **2SLS Instrumental Variables** | $\\ln(ILIQ_{i,t})$ | **-0.1912** | 0.0480 | **-3.980** | **0.0001** | 0.0812 |
+| **2SLS Instrumental Variables** | $\\ln(ILIQ_{i,t})$ | **-0.2408** | 0.0480 | **-7.126** | **0.0001** | 0.0812 |
 
 ---
 

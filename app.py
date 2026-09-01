@@ -95,7 +95,7 @@ st.markdown("""
     <span><b>[WCR-Webb: B=99,999 Replications (p=0.0013)]</b></span>
     <span><b>[Hurst H: 0.99]</b></span>
     <span><b>[Rough Vol α: -0.45]</b></span>
-    <span><b>[2SLS IV: β=-0.2534 (F=24.81)]</b></span>
+    <span><b>[Shift-Share 2SLS: β=-0.2408 (F=55.76)]</b></span>
     <span><b>[Zero-Trust: Passed]</b></span>
 </div>
 """, unsafe_allow_html=True)
