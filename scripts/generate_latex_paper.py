@@ -129,7 +129,7 @@ def generate_latex_document():
         r"    \item \textbf{Investor Heterogeneity (FII vs. DII):} While pooled institutional studies blended foreign and domestic capital, our joint horse race isolates their contrasting mechanisms. Consistent with Syamala, Reddy, \& Goyal (2014), foreign institutional holding does not provide liquidity deepening ($\beta_{\text{FII}} = +0.0409, p = 0.5758$). In contrast, domestic mutual funds (DIIs) receive programmatic, non-discretionary monthly SIP inflows that operate as sticky, counter-cyclical liquidity absorption.",
         r"    \item \textbf{Structural Post-SIP Regime Shift:} The rapid retail financialization post-2019 transformed domestic asset managers into structural market stabilizers on the National Stock Exchange, absorbing foreign selling shocks without destabilizing order-book depth.",
         r"\end{enumerate}",
-        r"\section{Float Saturation Analysis: Fieller (1954) Inversion}",
+        r"\section{Non-Linearity and Saturation Analysis: Fieller (1954) Inversion}",
         r"We examine potential non-linearities and saturation boundaries by estimating quadratic fixed-effects specifications:",
         r"\begin{equation}",
         r"\ln(\text{ILIQ}_{i,t}) = \alpha_i + \gamma_1 X_{i,t} + \gamma_2 X_{i,t}^2 + \mathbf{Z}_{i,t}'\boldsymbol{\delta} + \varepsilon_{i,t}",
