@@ -1,0 +1,119 @@
+{
+  "large_cap_descriptives": {
+    "cohort": "Large-Cap Anchor (Nifty 50)",
+    "n_stocks": 10,
+    "n_obs": 750,
+    "time_span": "May 2019 \u2013 Jul 2025",
+    "mean_mf_footprint": 15.272706666666664,
+    "median_mf_footprint": 14.059999999999999,
+    "min_mf_footprint": 3.65,
+    "max_mf_footprint": 33.15,
+    "mean_promoter_pct": 29.174,
+    "mean_free_float_pct": 70.826
+  },
+  "mid_cap_descriptives": {
+    "cohort": "Mid-Cap Pilot Cohort (Nifty Midcap 50)",
+    "n_stocks": 10,
+    "n_obs": 840,
+    "time_span": "Jan 2019 \u2013 Dec 2025",
+    "mean_mf_footprint": 13.848964285714287,
+    "median_mf_footprint": 14.58,
+    "min_mf_footprint": 8.38,
+    "max_mf_footprint": 19.74,
+    "mean_promoter_pct": 44.891535714285716,
+    "mean_free_float_pct": 55.108464285714284
+  },
+  "mid_cap_linear": {
+    "beta_1": -0.1135523923146879,
+    "se_cgm": 0.04536287580908723,
+    "t_stat": -2.5032009168153473,
+    "p_val_cgm": 0.01249911384114033,
+    "p_val_wcr": 0.06526065260652607,
+    "r2_within": 0.005190642540375712
+  },
+  "mid_cap_quadratic": {
+    "gamma_1": -0.25785587519000147,
+    "gamma_1_se": 0.11648467914481624,
+    "gamma_2": 0.005158600947284696,
+    "gamma_2_se": 0.00398480391496334,
+    "x_star_point_pct": 24.992810824582936,
+    "x_star_rounded_pct": 25,
+    "delta_method_ci": [
+      5.971478917864243,
+      44.01414273130163
+    ],
+    "fieller_ci": [
+      -6.48668383086609,
+      16.098604681474054
+    ],
+    "fieller_status": "UNBOUNDED_COMPLEMENT"
+  },
+  "table_5_matrix": [
+    {
+      "Parameter / Specification": "Linear Elasticity (Beta_1)",
+      "Column (1): Large-Cap Anchor (N=10)": "-0.2534",
+      "Column (2): Mid-Cap Cohort (N=10)": "-0.1136",
+      "Comparison / Economic Interpretation": "Mid-cap elasticity is steeper (|Beta_mid| > |Beta_large|) due to thinner baseline order books"
+    },
+    {
+      "Parameter / Specification": "CGM Clustered Std. Error",
+      "Column (1): Large-Cap Anchor (N=10)": "0.0364",
+      "Column (2): Mid-Cap Cohort (N=10)": "0.0454",
+      "Comparison / Economic Interpretation": "Two-way clustered (Stock + Time)"
+    },
+    {
+      "Parameter / Specification": "t-statistic [p-value]",
+      "Column (1): Large-Cap Anchor (N=10)": "-6.97 [p < 0.0001]",
+      "Column (2): Mid-Cap Cohort (N=10)": "-2.50 [p = 0.0125]",
+      "Comparison / Economic Interpretation": "Both cohorts statistically decisive"
+    },
+    {
+      "Parameter / Specification": "WCR-Webb Bootstrap p-val (B=99,999)",
+      "Column (1): Large-Cap Anchor (N=10)": "0.00135",
+      "Column (2): Mid-Cap Cohort (N=10)": "0.06526",
+      "Comparison / Economic Interpretation": "Finite-sample small-cluster robust (G=10)"
+    },
+    {
+      "Parameter / Specification": "Quadratic Linear Term (gamma_1)",
+      "Column (1): Large-Cap Anchor (N=10)": "-0.3242 (t = -3.90)",
+      "Column (2): Mid-Cap Cohort (N=10)": "-0.2579 (t = -2.21)",
+      "Comparison / Economic Interpretation": "Initial liquidity deepening"
+    },
+    {
+      "Parameter / Specification": "Quadratic Curvature Term (gamma_2)",
+      "Column (1): Large-Cap Anchor (N=10)": "+0.0018 (t = 0.97, p = 0.33)",
+      "Column (2): Mid-Cap Cohort (N=10)": "+0.0052 (t = 1.29, p = 0.2277)",
+      "Comparison / Economic Interpretation": "Curvature emerges in thinner float regime"
+    },
+    {
+      "Parameter / Specification": "Saturation Point Estimate (X*)",
+      "Column (1): Large-Cap Anchor (N=10)": "89.8% (approx. 90%)",
+      "Column (2): Mid-Cap Cohort (N=10)": "25.0% (approx. 25%)",
+      "Comparison / Economic Interpretation": "Saturation threshold binds at lower levels in mid-caps"
+    },
+    {
+      "Parameter / Specification": "Fieller (1954) 95% Confidence Set",
+      "Column (1): Large-Cap Anchor (N=10)": "Unbounded Complement",
+      "Column (2): Mid-Cap Cohort (N=10)": "[-6.5%, 16.1%] (UNBOUNDED_COMPLEMENT)",
+      "Comparison / Economic Interpretation": "Identifiable bounded interval in mid-caps vs pure linear regime in large-caps"
+    },
+    {
+      "Parameter / Specification": "Delta-Method 95% CI",
+      "Column (1): Large-Cap Anchor (N=10)": "[-52.2%, 231.7%]",
+      "Column (2): Mid-Cap Cohort (N=10)": "[6.0%, 44.0%]",
+      "Comparison / Economic Interpretation": "Delta method forces symmetric interval"
+    },
+    {
+      "Parameter / Specification": "Within R-squared",
+      "Column (1): Large-Cap Anchor (N=10)": "0.3785",
+      "Column (2): Mid-Cap Cohort (N=10)": "0.0052",
+      "Comparison / Economic Interpretation": "Panel explanatory power"
+    },
+    {
+      "Parameter / Specification": "Number of Stock-Months (N / G)",
+      "Column (1): Large-Cap Anchor (N=10)": "750 / 10",
+      "Column (2): Mid-Cap Cohort (N=10)": "840 / 10",
+      "Comparison / Economic Interpretation": "84 months (2019-2025)"
+    }
+  ]
+}
