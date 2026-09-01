@@ -1,87 +1,19 @@
 {
-  "model_scope": "Phase M2 Microstructure Absorption Bounds & Elasticity Audit",
-  "aggregate_liquidity_elasticity": {
-    "mf_elasticity_beta": -0.07802921562517309,
-    "mf_elasticity_se": 0.037378226480053386,
-    "mf_elasticity_tstat": -2.08755799761695,
-    "mf_elasticity_pvalue": 0.03683772419340746,
-    "mf_semi_elasticity": -0.012548565935830524,
-    "mf_semi_pvalue": 2.956669464759052e-05,
-    "cs_spread_elasticity": -0.012035415007674436,
-    "cs_spread_pvalue": 0.6254526203429054
-  },
-  "ticker_specific_bounds": {
-    "BHARTIARTL": {
-      "mean_mf_pct": 12.26,
-      "max_mf_pct": 14.15,
-      "empirical_absorption_threshold_pct": 15.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 92.62
-    },
-    "HDFCBANK": {
-      "mean_mf_pct": 17.71,
-      "max_mf_pct": 19.54,
-      "empirical_absorption_threshold_pct": 20.43,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 89.68
-    },
-    "ICICIBANK": {
-      "mean_mf_pct": 30.46,
-      "max_mf_pct": 33.15,
-      "empirical_absorption_threshold_pct": 36.03,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 91.06
-    },
-    "INFY": {
-      "mean_mf_pct": 21.08,
-      "max_mf_pct": 23.71,
-      "empirical_absorption_threshold_pct": 23.8,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 87.54
-    },
-    "ITC": {
-      "mean_mf_pct": 11.19,
-      "max_mf_pct": 12.32,
-      "empirical_absorption_threshold_pct": 15.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 88.04
-    },
-    "KOTAKBANK": {
-      "mean_mf_pct": 13.29,
-      "max_mf_pct": 14.93,
-      "empirical_absorption_threshold_pct": 15.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 88.9
-    },
-    "LT": {
-      "mean_mf_pct": 20.62,
-      "max_mf_pct": 23.09,
-      "empirical_absorption_threshold_pct": 22.45,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 87.68
-    },
-    "RELIANCE": {
-      "mean_mf_pct": 7.3,
-      "max_mf_pct": 8.28,
-      "empirical_absorption_threshold_pct": 15.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 86.26
-    },
-    "SBIN": {
-      "mean_mf_pct": 14.75,
-      "max_mf_pct": 16.62,
-      "empirical_absorption_threshold_pct": 26.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 83.24
-    },
-    "TCS": {
-      "mean_mf_pct": 4.06,
-      "max_mf_pct": 4.46,
-      "empirical_absorption_threshold_pct": 15.0,
-      "mean_amihud_illiq": 0.0,
-      "compression_pct": 82.28
-    }
-  },
-  "cross_sectional_mean_absorption_cap_pct": 20.37,
-  "theoretical_implication": "Institutional MF ownership exhibits strong liquidity deepening with empirical saturation threshold ~20-30% ownership footprint."
+  "specification": "ln(ILIQ_it) = alpha_i + gamma1 * X_it + gamma2 * X_it^2 + beta_flow * Delta_Flow_t + e_it",
+  "gamma_1": -0.32424930584246314,
+  "gamma_1_se": 0.08318234459651476,
+  "gamma_2": 0.0018062827102287738,
+  "gamma_2_se": 0.0018538281743640127,
+  "saturation_point_estimate_pct": 89.75596787985518,
+  "saturation_narrative_rounded_pct": 90,
+  "delta_method_ci_95": [
+    -52.196073231057994,
+    231.70800899076835
+  ],
+  "fieller_ci_95": [
+    -47.52422124126231,
+    41.575158344059794
+  ],
+  "fieller_status": "UNBOUNDED_COMPLEMENT",
+  "methodological_rationale": "Fieller (1954) inverts the Wald test directly, eliminating Delta-method denominator asymptotic instability."
 }
