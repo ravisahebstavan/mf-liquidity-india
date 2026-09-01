@@ -1,0 +1,102 @@
+{
+  "audit_name": "Wild Cluster Bootstrap Small-Cluster Finite-Sample Inference",
+  "methodology": "Restricted Wild Cluster Bootstrap (WCR) imposing H0: beta_1 = 0",
+  "weight_distribution": "Webb (2014) 6-point distribution {\u00b1\u221a(3/2), \u00b11, \u00b1\u221a(1/2)}",
+  "replications_B": 99999,
+  "effective_cluster_count_G": 10,
+  "cluster_draw_space": "6^10 = 60,466,176 distinct weight vectors",
+  "specifications": [
+    {
+      "dep_var": "log_amihud",
+      "target_var": "mutual_funds_pct",
+      "beta_1": -0.2534155912297583,
+      "se_cgm_asymptotic": 0.03636066083958681,
+      "t_stat_actual": -6.969499051399475,
+      "p_value_cgm_asymptotic": 6.541665580273026e-05,
+      "p_value_wcr_webb": 0.0013500135001350013,
+      "replications_B": 99999,
+      "cluster_dimension": "ticker",
+      "num_clusters_G": 10,
+      "min_cluster_size": 75,
+      "max_cluster_size": 75,
+      "mean_cluster_size": 75.0,
+      "webb_weight_points": 6,
+      "draw_space_size": "6^10 \u2248 60.5 Million",
+      "inference_conclusion": "REJECT_NULL_P_LT_001"
+    },
+    {
+      "dep_var": "log_cs_spread",
+      "target_var": "mutual_funds_pct",
+      "beta_1": -0.11324784095524253,
+      "se_cgm_asymptotic": 0.017821655906475498,
+      "t_stat_actual": -6.354507210191054,
+      "p_value_cgm_asymptotic": 0.00013217008040689038,
+      "p_value_wcr_webb": 0.0012300123001230013,
+      "replications_B": 99999,
+      "cluster_dimension": "ticker",
+      "num_clusters_G": 10,
+      "min_cluster_size": 75,
+      "max_cluster_size": 75,
+      "mean_cluster_size": 75.0,
+      "webb_weight_points": 6,
+      "draw_space_size": "6^10 \u2248 60.5 Million",
+      "inference_conclusion": "REJECT_NULL_P_LT_001"
+    },
+    {
+      "dep_var": "log_amihud",
+      "target_var": "mutual_funds_pct",
+      "beta_1": -0.48692469422969076,
+      "se_cgm_asymptotic": 0.10699665533597878,
+      "t_stat_actual": -4.550840329547732,
+      "p_value_cgm_asymptotic": 0.0013842744428331777,
+      "p_value_wcr_webb": 0.019230192301923018,
+      "replications_B": 99999,
+      "cluster_dimension": "ticker",
+      "num_clusters_G": 10,
+      "min_cluster_size": 75,
+      "max_cluster_size": 75,
+      "mean_cluster_size": 75.0,
+      "webb_weight_points": 6,
+      "draw_space_size": "6^10 \u2248 60.5 Million",
+      "inference_conclusion": "REJECT_NULL_P_LT_05"
+    }
+  ],
+  "table_1": [
+    {
+      "Model Specification": "Model 1A: Monthly Amihud ILIQ",
+      "Dep Variable": "ln(ILIQ)",
+      "Beta_1 (Footprint)": "-0.2534",
+      "CGM Clustered SE": "0.0364",
+      "t-statistic": "-6.969",
+      "Asymptotic CGM p-val": "0.000065",
+      "WCR-Webb p-val (B=99,999)": "0.001350",
+      "Clusters (G)": "10",
+      "Cluster Sizes [Min/Max/Mean]": "[75/75/75]",
+      "Statistical Conclusion": "REJECT H0 (p < 0.05)"
+    },
+    {
+      "Model Specification": "Model 2: Corwin-Schultz Spread",
+      "Dep Variable": "ln(CS Spread)",
+      "Beta_1 (Footprint)": "-0.1132",
+      "CGM Clustered SE": "0.0178",
+      "t-statistic": "-6.355",
+      "Asymptotic CGM p-val": "0.000132",
+      "WCR-Webb p-val (B=99,999)": "0.001230",
+      "Clusters (G)": "10",
+      "Cluster Sizes [Min/Max/Mean]": "[75/75/75]",
+      "Statistical Conclusion": "REJECT H0 (p < 0.05)"
+    },
+    {
+      "Model Specification": "Model 3: AMC Horse Race (HHI)",
+      "Dep Variable": "ln(ILIQ)",
+      "Beta_1 (Footprint)": "-0.4869",
+      "CGM Clustered SE": "0.1070",
+      "t-statistic": "-4.551",
+      "Asymptotic CGM p-val": "0.001384",
+      "WCR-Webb p-val (B=99,999)": "0.019230",
+      "Clusters (G)": "10",
+      "Cluster Sizes [Min/Max/Mean]": "[75/75/75]",
+      "Statistical Conclusion": "REJECT H0 (p < 0.05)"
+    }
+  ]
+}

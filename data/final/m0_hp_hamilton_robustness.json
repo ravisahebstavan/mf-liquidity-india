@@ -1,0 +1,42 @@
+[
+  {
+    "specification": "Specification A: Raw First-Difference Flow (Baseline)",
+    "flow_regressor": "raw_diff_flow_k_cr",
+    "beta_1_footprint": -0.2534989314769849,
+    "se_cgm": 0.03826260414515122,
+    "t_stat": -6.625239895207425,
+    "p_value": 6.742362224088083e-11,
+    "n_obs": 740,
+    "r2_within": 0.3760020236257926
+  },
+  {
+    "specification": "Specification B: HP Cyclical Component (\u03bb=129,600)",
+    "flow_regressor": "hp_cycle_129600",
+    "beta_1_footprint": -0.25392509213575537,
+    "se_cgm": 0.03830645761260633,
+    "t_stat": -6.628780314371611,
+    "p_value": 6.534572882799239e-11,
+    "n_obs": 750,
+    "r2_within": 0.39463349961077876
+  },
+  {
+    "specification": "Specification C: Hamilton (2018) Regression Filter (h=12, p=4)",
+    "flow_regressor": "hamilton_cycle_k_cr",
+    "beta_1_footprint": -0.25026241019536016,
+    "se_cgm": 0.05722179612787292,
+    "t_stat": -4.373550414882145,
+    "p_value": 1.4460101053215269e-05,
+    "n_obs": 600,
+    "r2_within": 0.2764377408377189
+  },
+  {
+    "specification": "Specification D: Pure Footprint (No Flow Filter Regressor)",
+    "flow_regressor": "None",
+    "beta_1_footprint": -0.25341831815877275,
+    "se_cgm": 0.03805251970085527,
+    "t_stat": -6.659698757164743,
+    "p_value": 5.355915710936188e-11,
+    "n_obs": 750,
+    "r2_within": 0.3784873821097806
+  }
+]

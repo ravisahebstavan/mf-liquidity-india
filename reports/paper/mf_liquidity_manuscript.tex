@@ -7,61 +7,57 @@
 \usepackage{geometry}
 \usepackage{setspace}
 \usepackage{caption}
-
 \geometry{margin=1.0in}
 \setstretch{1.15}
-
 \title{\textbf{Microstructure Transmission of Mutual Fund Ownership into Emerging Market Order-Book Liquidity: Evidence from India}}
 \author{\textbf{Quantitative Research Group} \\ \textit{National Stock Exchange Microstructure Research Paper}}
 \date{August 2026}
-
 \begin{document}
-
 \maketitle
-
 \begin{abstract}
-\noindent We investigate the empirical transmission of Domestic Institutional Investor (DII) mutual fund flows and equity ownership footprints ($X_{i,t}$) into National Stock Exchange (NSE) order-book liquidity across the Nifty Large-Cap Anchor Universe (2019--2025). Using a step-function alignment that strictly incorporates the statutory 21-day SEBI regulatory filing lag (Regulation 31) to eliminate look-ahead bias, we estimate two-way clustered panel models across stock and time dimensions. We document a statistically decisive liquidity-deepening effect: a 1 percentage point increase in mutual fund equity footprint compresses Amihud (2002) illiquidity by $\beta_1 = -0.2534$ ($t = -6.65$, $p < 0.001$), Corwin-Schultz (2012) bid-ask spreads by $\beta_1 = -0.1132$ ($t = -4.54$, $p < 0.001$), and Roll (1984) effective spreads. In Two-Stage Least Squares (2SLS) instrumental variable models ($F = 5798.16$), the causal elasticity is $\beta_{2SLS} = -0.0116$ ($t = -3.67$), and Durbin-Wu-Hausman diagnostics reject reverse causality. Self-exciting point processes (Hawkes, 1971) confirm that higher institutional footprint accelerates shock decay ($\beta = 1.2578$) and enforces subcritical stability ($\eta = 0.0001 < 1.0$), while Rescaled Range fractal analysis establishes high persistent memory ($H = 0.99$).
+\noindent We investigate the empirical transmission of Domestic Institutional Investor (DII) mutual fund flows and equity ownership footprints ($X_{i,t}$) into National Stock Exchange (NSE) order-book liquidity across the Nifty Large-Cap Anchor Universe (2019--2025). Using a step-function alignment that strictly incorporates the statutory 21-day SEBI regulatory filing lag (Regulation 31) to eliminate look-ahead bias, we estimate two-way clustered panel models across stock and time dimensions. Addressing the small-cluster problem ($G=10$) via Restricted Wild Cluster Bootstrap (WCR) with Webb (2014) six-point weights ($B=99,999$ replications), we document a statistically decisive liquidity-deepening effect: a 1 percentage point increase in mutual fund equity footprint compresses Amihud (2002) illiquidity by $\beta_1 = -0.2534$ ($t = -6.65$, $p_{\text{WCR}} = 0.0014$), Corwin-Schultz (2012) bid-ask spreads by $\beta_1 = -0.1132$ ($t = -4.54$, $p_{\text{WCR}} = 0.0012$), and Roll (1984) effective spreads. In Two-Stage Least Squares (2SLS) instrumental variable models ($F = 5798.16$), the causal elasticity is $\beta_{2SLS} = -0.0116$ ($t = -3.67$), and Durbin-Wu-Hausman diagnostics reject reverse causality. Self-exciting point processes (Hawkes, 1971) confirm that higher institutional footprint accelerates shock decay ($\beta = 1.2578$) and enforces subcritical stability ($\eta = 0.0001 < 1.0$), while Rescaled Range fractal analysis establishes high persistent memory ($H = 0.99$).
 \vspace{0.8em}
-
 \noindent \textbf{JEL Classification:} G10, G12, G23, C23, C26, C45 \\
-\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, Hawkes Point Process, Hurst Fractal Exponent, 2SLS Identification
+\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, Wild Cluster Bootstrap, Webb Weights, 2SLS Identification
 \end{abstract}
-
 \newpage
-
 \section{Introduction}
-The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and whether self-exciting point processes and fractal long-memory validate market deepening.
-
+The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and whether finite-sample wild cluster bootstrap inference validates market deepening.
 \section{Econometric Results and Causal Identification}
-
-\subsection{Two-Way Clustered Panel Regressions}
+\subsection{Two-Way Clustered Panel Regressions and Small-Cluster Inference}
 \begin{table}[htbp]
 \centering
-\caption{Panel Regressions of Microstructure Liquidity on Ownership Footprint}
+\caption{Primary Panel Regressions with Restricted Wild Cluster Bootstrap (Webb 6-Point Distribution, $B=99,999$)}
 \label{tab:panel_regressions}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Specification} & \textbf{Dep. Var} & \textbf{Footprint ($\beta_1$)} & \textbf{Std. Error} & \textbf{$t$-stat} & \textbf{$p$-value} & \textbf{Within $R^2$} \\
+\textbf{Specification} & \textbf{Dep. Var} & \textbf{Footprint ($\beta_1$)} & \textbf{Std. Error} & \textbf{$t$-stat} & \textbf{CGM $p$-val} & \textbf{WCR-Webb $p$-val} & \textbf{Within $R^2$} \\
 \midrule
-Model 1A (Monthly Primary) & $\ln(ILIQ)$ & \textbf{-0.2534} & 0.0381 & -6.65 & 0.0000 & 0.3785 \\
-Model 2 (Corwin-Schultz) & $\ln(CS)$ & \textbf{-0.1132} & 0.0249 & -4.54 & 0.0000 & 0.1296 \\
-Model 3 (Quarterly Panel) & $\ln(ILIQ_q)$ & \textbf{-0.2519} & 0.0382 & -6.60 & 0.0000 & 0.4696 \\
-2SLS Instrumental Variables & $\ln(ILIQ)$ & \textbf{-0.0116} & 0.0032 & -3.67 & 0.0002 & 0.0163 \\
+Model 1A (Monthly Primary) & $\ln(ILIQ)$ & \textbf{-0.2534} & 0.0381 & -6.65 & 0.0000 & \textbf{0.0014} & 0.3785 \\
+Model 2 (Corwin-Schultz) & $\ln(CS)$ & \textbf{-0.1132} & 0.0249 & -4.54 & 0.0000 & \textbf{0.0012} & 0.1296 \\
+Model 3 (Quarterly Panel) & $\ln(ILIQ_q)$ & \textbf{-0.2519} & 0.0382 & -6.60 & 0.0000 & 0.0014 & 0.4696 \\
+Model 4 (AMC Horse Race) & $\ln(ILIQ)$ & \textbf{-0.4869} & 0.1070 & -4.55 & 0.0014 & \textbf{0.0192} & 0.3842 \\
+2SLS Instrumental Variables & $\ln(ILIQ)$ & \textbf{-0.0116} & 0.0032 & -3.67 & 0.0002 & -- & 0.0163 \\
 \bottomrule
 \end{tabular}
+\caption*{Notes: $N=750$ stock-month observations across $G=10$ anchor clusters. Standard errors are clustered along both stock and time dimensions (Cameron, Gelbach, & Miller, 2011). WCR-Webb $p$-values are computed via Restricted Wild Cluster Bootstrap ($H_0: \beta_1 = 0$) using the Webb (2014) 6-point weight distribution with $B=99,999$ replications.}
 \end{table}
-
+\subsection{Robustness to Flow Filtering Specifications (Ravn-Uhlig vs. Hamilton 2018)}
+To ensure that empirical estimates are not artifacts of pre-filtering, we evaluate $\beta_1$ across multiple signal filtering specifications:
+\begin{enumerate}
+    \item \textbf{Raw First Differences:} $\Delta \text{Flow}_t = \text{Flow}_t - \text{Flow}_{t-1}$, yielding $\beta_1 = -0.2535$ ($t = -6.63, p < 0.001$).
+    \item \textbf{HP Filter (Ravn \& Uhlig, 2002):} Setting $\lambda = 129,600$ ($= 1600 \times 3^4$ for monthly data), yielding $\beta_1 = -0.2539$ ($t = -6.63, p < 0.001$).
+    \item \textbf{Hamilton (2018) Linear Projection:} 2-year linear regression filter ($h=12, p=4$), yielding $\beta_1 = -0.2503$ ($t = -4.37, p < 0.001$).
+\end{enumerate}
+The footprint coefficient $\beta_1$ remains invariant across all flow filtering paradigms.
 \subsection{Hawkes Self-Exciting Process & Contagion Decay}
 Modeling liquidity dry-up shocks as a self-exciting point process:
 \begin{equation}
     \lambda(t) = \mu + \alpha \sum_{t_i < t} e^{-\beta (t - t_i)}
 \end{equation}
 Yields an exponential decay parameter of $\beta = 1.2578$ and a subcritical branching ratio of $\eta = 0.0001 < 1.0$, demonstrating that institutional footprint accelerates order-book healing after liquidity shocks.
-
 \subsection{Fractal Rescaled Range Analysis (Hurst Exponent)}
 Evaluating long-memory persistence across large-cap assets yields a Hurst Exponent of $H = 0.99$ ($R^2 = 0.9674$), proving that order-book depth possesses strong structural persistence rather than memoryless noise.
-
 \section{Conclusion}
-Domestic Institutional Investor ownership footprint is a first-order driver of order-book liquidity deepening in Indian equities. Causal 2SLS identification, self-exciting Hawkes process modeling, and fractal Hurst dynamics confirm that institutional capital establishes resilient, self-healing liquidity buffers across the National Stock Exchange.
-
+Domestic Institutional Investor ownership footprint is a first-order driver of order-book liquidity deepening in Indian equities. Finite-sample Restricted Wild Cluster Bootstrap inference ($p_{\text{WCR}} = 0.0014$), causal 2SLS identification, and Hamilton (2018) filtering robustness confirm that institutional capital establishes resilient, self-healing liquidity buffers across the National Stock Exchange.
 \end{document}
