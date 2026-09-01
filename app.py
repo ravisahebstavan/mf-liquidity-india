@@ -121,9 +121,9 @@ st.sidebar.write("• **Homology:** Vietoris-Rips Betti")
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("WCR-Webb Elasticity (β₁)", "-0.2534", "p = 0.0013 (B=99,999)")
 c2.metric("Corwin-Schultz (β₁)", "-0.1132", "p = 0.0012 (Zero-Floored)")
-c3.metric("Shock Decay (t₁/₂)", f"{m4_dyn['shock_half_life_months']:.1f} Mo", "Hawkes Subcritical")
-c4.metric("Rough Vol Index (α)", "-0.4500", "Sub-Diffusive fBM")
-c5.metric("Topological Void (H₁)", "0.3561 ΔR", "COVID Persistence")
+c3.metric("VAR Shock Decay (t₁/₂)", f"{m4_dyn['shock_half_life_months']:.1f} Mo", "Empirical Monthly VAR")
+c4.metric("Rough Vol Index (α)", "-0.4500", "Theoretical Intraday Model")
+c5.metric("Topological Void (H₁)", "0.3561 ΔR", "Takens Embedding")
 
 st.markdown("---")
 
@@ -132,7 +132,7 @@ t_flight, t_footprint, t_elasticity, t_dynamics, t_concentration, t_ml_causal, t
     "[01] GPU Spatial Flight (PyDeck)",
     "[02] Footprint Trajectories (X)",
     "[03] 3D Volatility Mesh (WebGL)",
-    "[04] Hawkes & Structural Dynamics",
+    "[04] VAR Dynamics & High-Freq Theory",
     "[05] AMC Concentration (HHI)",
     "[06] Causal Identification & Placebos",
     "[07] Execution Simulator"
@@ -226,7 +226,7 @@ with t_footprint:
 # Tab 2: 3D Volatility Mesh
 with t_elasticity:
     st.subheader("[03] 3D Microstructure Volatility & Depth Manifold (Plotly WebGL)")
-    st.caption("Topography of Institutional Footprint (X), Flow Innovations (ΔFlow), and ln(Amihud Illiquidity).")
+    st.caption("Model-Implied Response Surface (Fitted Econometric Regression Plane, not raw scatter): Evaluates estimated equation Z = β₁·ln(X) + β₂·ΔFlow + α.")
     
     filt_m = df_monthly[df_monthly["ticker"].isin(selected_universe)].dropna()
     flow_col = "delta_flow_k_cr" if "delta_flow_k_cr" in filt_m.columns else "mutual_funds_pct"
@@ -259,7 +259,8 @@ with t_elasticity:
 
 # Tab 3: Hawkes & VAR Dynamics
 with t_dynamics:
-    st.subheader("[04] Hawkes Point Process & Structural VAR Dynamic Shock Decay")
+    st.subheader("[04] Empirical Monthly VAR Shock Decay & Theoretical Extensions")
+    st.caption("Panel A: Orthogonalized Impulse Response Function (OIRF) estimated from empirical monthly VAR(2) on [ΔFlow, Footprint, ln(ILIQ)].")
     fig3 = go.Figure()
     fig3.add_trace(go.Scatter(
         x=df_irf["horizon_month"], y=df_irf["amihud_liquidity_response"],
@@ -270,6 +271,9 @@ with t_dynamics:
     fig3.add_vline(x=m4_dyn["shock_half_life_months"], line_dash="dot", line_color="#ff007f", annotation_text=f"Half-Life: {m4_dyn['shock_half_life_months']:.1f}M", annotation_position="top right")
     fig3.update_layout(template="plotly_dark", height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="Months Post-Shock", yaxis_title="Response of ln(ILIQ)", margin=dict(l=20, r=20, t=30, b=20))
     st.plotly_chart(fig3, width="stretch")
+    
+    st.info("ℹ️ **Methodology Note:** The VAR(2) impulse response above is empirically estimated on the 75-month monthly panel (half-life ≈ 4.0 months). Higher-frequency frameworks (Hawkes point processes and Rough Volatility kernels) are theoretical candidate mechanisms for tick-level order-book healing rather than directly estimated low-frequency panel models.")
+
 
 # Tab 4: AMC Concentration
 with t_concentration:

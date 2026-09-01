@@ -76,6 +76,8 @@ def estimate_var_dynamics(horizon_months: int = 12) -> Dict:
     out_dir = root / "data" / "final"
     out_dir.mkdir(parents=True, exist_ok=True)
     irf_df.to_csv(out_dir / "m4_dynamics_irf.csv", index=False)
+    irf_df.to_parquet(out_dir / "m4_dynamics_irf.parquet", index=False)
+
     
     summary = {
         "model": "Structural Vector Autoregression (SVAR / Panel VAR Dynamics)",
