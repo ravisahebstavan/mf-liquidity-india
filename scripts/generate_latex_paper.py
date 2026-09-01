@@ -1,6 +1,6 @@
 """
 Academic Manuscript Generator (LaTeX / Journal of Finance Format).
-Compiles econometric findings, Shift-Share 2SLS, WCR-Webb bootstrap inference, Placebo battery, Fieller saturation bounds, and Mid-Cap Table 5.
+Compiles econometric findings, Shift-Share 2SLS, WCR-Webb bootstrap inference, Placebo battery, and Fieller saturation analysis.
 """
 import os
 import sys
@@ -36,8 +36,6 @@ def generate_latex_document():
         wcb_summ = json.load(f)
     with open(root / "data" / "final" / "m2_placebo_falsification_summary.json", "r", encoding="utf-8") as f:
         placebo_summ = json.load(f)
-    with open(root / "data" / "final" / "m5_midcap_external_validity.json", "r", encoding="utf-8") as f:
-        midcap_summ = json.load(f)
         
     wcb_specs = wcb_summ["specifications"]
     wcb_p1 = wcb_specs[0]["p_value_wcr_webb"]
@@ -52,9 +50,7 @@ def generate_latex_document():
     test_b = placebo_summ["test_b_fii_vs_dii_horse_race"]
     test_c = placebo_summ["test_c_permutation_placebo"]
     cs_ar = placebo_summ["issue_4_corwin_schultz_abdi_ranaldo_audit"]
-    
-    mid_lin = midcap_summ["mid_cap_linear"]
-    mid_quad = midcap_summ["mid_cap_quadratic"]
+
     
     lines = [
         r"\documentclass[11pt,a4paper]{article}",
@@ -68,7 +64,7 @@ def generate_latex_document():
         r"\usepackage{caption}",
         r"\geometry{margin=1.0in}",
         r"\setstretch{1.15}",
-        r"\title{\textbf{Float Regimes and the Microstructure Transmission of Mutual Fund Ownership: Empirical Evidence from the National Stock Exchange of India}}",
+        r"\title{\textbf{Mutual Fund Ownership and the Microstructure Transmission of Liquidity: Empirical Evidence from the National Stock Exchange of India}}",
         r"\author{\textbf{Quantitative Research Group} \\ \textit{National Stock Exchange Microstructure Research Paper}}",
         r"\date{August 2026}",
         r"\begin{document}",
@@ -77,16 +73,16 @@ def generate_latex_document():
         r"\noindent We investigate the empirical transmission of Domestic Institutional Investor (DII) mutual fund ownership footprints ($X_{i,t}$) into National Stock Exchange (NSE) order-book liquidity across the core large-cap universe (2019--2025). Using a step-function alignment that strictly incorporates the statutory 21-day SEBI regulatory filing lag (Regulation 31) to eliminate look-ahead bias, we estimate two-way clustered panel models. Addressing the small-cluster problem ($G=10$) via Restricted Wild Cluster Bootstrap (WCR) with Webb (2014) six-point weights ($B=99,999$ replications), we document a statistically decisive and economically substantial liquidity-deepening effect: a 1 percentage point increase in mutual fund equity footprint causally compresses Amihud (2002) illiquidity by $\beta_{\text{2SLS}} = -0.2408$ ($t = -7.13$, First-Stage $F = " + f_stat_iv + r"$) and Corwin-Schultz (2012) bid-ask spreads by $\beta_1 = -0.1132$ ($t = -6.35$, $p_{\text{WCR}} = 0.0012$). In economic terms, a 1 percentage point expansion in institutional footprint reduces effective bid-ask spreads by approximately 5.5 basis points on a representative 51.6 bps baseline spread, while a one-standard-deviation shock ($7.3\text{ pp}$) compresses spreads by 29.0 basis points ($56.2\%$). Inverting the Wald test via Fieller's (1954) Theorem reveals that quadratic saturation is unidentifiable in large-cap equities (unbounded confidence set), confirming a continuous linear deepening regime across the observable institutional domain ($X \le 35\%$). A tri-part placebo battery (pre-trends $\Delta X_{i,t+3}$, FII vs. DII comparative horse races, and 1,000 cross-sectional permutations) confirms causal identification.",
         r"\vspace{0.8em}",
         r"\noindent \textbf{JEL Classification:} G10, G12, G23, C23, C26, C45 \\",
-        r"\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, Wild Cluster Bootstrap, Shift-Share IV, Fieller Confidence Sets, Float Regimes",
+        r"\noindent \textbf{Keywords:} Mutual Funds, Market Microstructure, Amihud Illiquidity, Wild Cluster Bootstrap, Shift-Share IV, Fieller Confidence Sets, Order Book Liquidity",
         r"\end{abstract}",
-
         r"\newpage",
         r"\section{Introduction}",
-        r"The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and how float depth governs the transmission of institutional capital.",
+        r"The financialization of Indian household savings through Systematic Investment Plans (SIPs) has expanded the equity footprint of Domestic Institutional Investors (DIIs). This paper develops an empirical framework evaluating whether mutual fund equity ownership ($X_{i,t}$) deepens continuous order-book liquidity, whether regulatory disclosure constraints maintain stability, and whether institutional accumulation exhibits non-linear saturation constraints.",
         r"\vspace{0.5em}",
-        r"\noindent \textbf{Scope and Frequency Discipline:} Primary empirical identification operates at monthly panel frequency ($N=750$ stock-months across the 10 anchor large-cap equities on the National Stock Exchange). Analytical frameworks designed for higher-frequency order-flow dynamics (Hawkes point processes, rough volatility Volterra kernels, persistent homology, and cross-impact propagator tensors) are integrated as theoretical platform extensions rather than directly estimated empirical models at monthly frequency.",
+        r"\noindent \textbf{Scope and Frequency Discipline:} Primary empirical identification operates at monthly panel frequency ($N=750$ stock-months across the 10 anchor large-cap equities on the National Stock Exchange). Analytical frameworks designed for higher-frequency order-flow dynamics (Hawkes point processes, rough volatility Volterra kernels, and cross-impact propagator tensors) are presented as candidate theoretical mechanisms that motivate future high-frequency empirical research rather than directly estimated low-frequency panel models.",
         r"\section{Econometric Results and Causal Identification}",
         r"\subsection{Primary Estimation and Causal Lead (2SLS vs. OLS)}",
+
         r"We lead with Shift-Share Instrumental Variable (Bartik 2SLS) estimation as our primary causal estimate of mutual fund ownership elasticity, with two-way clustered OLS serving as the baseline benchmark.",
         r"\begin{table}[htbp]",
         r"\centering",

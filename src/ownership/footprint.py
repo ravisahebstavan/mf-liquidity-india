@@ -136,9 +136,18 @@ def build_m2_panel(universe: Optional[List[str]] = None, output_dir: Optional[st
         t_panel['delta_mf_pct'] = t_panel['mutual_funds_pct'].diff()
         t_panel['delta_dii_pct'] = t_panel['dii_total_pct'].diff()
         
-        # Synthetic macro flow proxy from aggregate volume/flow
-        t_panel['delta_flow_k_cr'] = np.random.normal(0.5, 2.0, len(t_panel))
+        # Real AMFI macro net equity flow (in thousand Cr)
+        amfi_path = root / 'data' / 'final' / 'amfi_equity_flows.parquet'
+        if amfi_path.exists():
+            amfi_df = pd.read_parquet(amfi_path)
+            amfi_df['YearMonth'] = pd.to_datetime(amfi_df['date']).dt.to_period('M')
+            amfi_df['amfi_flow_k_cr'] = amfi_df['net_equity_flow'] / 1000.0
+            t_panel = pd.merge(t_panel, amfi_df[['YearMonth', 'amfi_flow_k_cr']], on='YearMonth', how='left')
+            t_panel['delta_flow_k_cr'] = t_panel['amfi_flow_k_cr'].fillna(0.0)
+        else:
+            t_panel['delta_flow_k_cr'] = 0.0
         monthly_panels.append(t_panel)
+
         
         # Secondary Spec: Quarterly panel aggregation
         t_panel['Quarter'] = t_panel['date'].dt.to_period('Q')

@@ -83,6 +83,7 @@ def calculate_execution_slippage(
             "ticker": clean_sym,
             "trade_size_cr": trade_size_cr,
             "adv_cr": adv_cr,
+            "footprint_pct": footprint_pct,
             "participation_rate": participation_rate,
             "baseline_slippage_bps": round(baseline_slippage_bps, 2),
             "adjusted_slippage_bps": round(adjusted_slippage_bps, 2),
@@ -92,6 +93,7 @@ def calculate_execution_slippage(
             "execution_duration_days": execution_days,
             "elasticity_beta_applied": ELASTICITY_BETA
         }
+
     except Exception as e:
         return {
             "ticker": ticker,
