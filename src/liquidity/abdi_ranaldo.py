@@ -1,18 +1,12 @@
 """
-Abdi-Ranaldo (2017) Close-High-Low (CHL) Effective Bid-Ask Spread Estimator.
+Abdi and Ranaldo (2017, Review of Financial Studies) Close-High-Low Spread Estimator.
 
-Reference:
-Abdi, F., & Ranaldo, A. (2017). A simple estimation of bid-ask spreads from daily
-high, low, and close prices. The Review of Financial Studies, 30(12), 4437-4480.
-
-Mathematical Formulation:
-Let c_t = ln(Close_t), h_t = ln(High_t), l_t = ln(Low_t).
-Mid-range: eta_t = (h_t + l_t) / 2
-Spread estimator: S_t = 2 * sqrt( max(0, (c_t - eta_t)(c_t - eta_{t+1})) )
+Recovers effective bid-ask spread using close, high, and low price series,
+correcting for intraday price drift and remaining robust during less-liquid regimes.
 """
 import numpy as np
 import pandas as pd
-from typing import Optional
+from typing import Dict
 
 try:
     from numba import jit
@@ -25,51 +19,53 @@ except ImportError:
         return decorator
 
 @jit(nopython=True, fastmath=True)
-def _abdi_ranaldo_kernel(close_arr: np.ndarray, high_arr: np.ndarray, low_arr: np.ndarray) -> np.ndarray:
-    n = len(close_arr)
-    spreads = np.zeros(n, dtype=np.float64)
-    if n < 2:
-        return spreads
-        
-    c = np.log(close_arr)
-    h = np.log(high_arr)
-    l = np.log(low_arr)
-    eta = (h + l) / 2.0
+def _abdi_ranaldo_kernel(h_arr: np.ndarray, l_arr: np.ndarray, c_arr: np.ndarray) -> np.ndarray:
+    n = len(c_arr)
+    spread = np.zeros(n, dtype=np.float64)
     
     for t in range(n - 1):
-        diff_t = c[t] - eta[t]
-        diff_next = c[t] - eta[t + 1]
-        prod = diff_t * diff_next
+        # Midpoint of high and low log prices
+        m_t = (h_arr[t] + l_arr[t]) / 2.0
+        m_next = (h_arr[t + 1] + l_arr[t + 1]) / 2.0
+        c_t = c_arr[t]
+        
+        # Abdi-Ranaldo (2017) 2-day cross-product
+        prod = (c_t - m_t) * (c_t - m_next)
         if prod > 0.0:
-            spreads[t] = 2.0 * np.sqrt(prod)
+            spread[t] = 2.0 * np.sqrt(prod)
         else:
-            spreads[t] = 0.0
+            spread[t] = 0.0
             
-    spreads[n - 1] = spreads[n - 2]
-    return spreads
+    spread[n - 1] = spread[n - 2]
+    return spread
 
-def abdi_ranaldo_spread(prices: pd.DataFrame, close_col: str = "Close", high_col: str = "High", low_col: str = "Low") -> pd.Series:
+def abdi_ranaldo_spread(
+    prices: pd.DataFrame,
+    high_col: str = "High",
+    low_col: str = "Low",
+    close_col: str = "Close"
+) -> pd.Series:
     """
-    Compute daily Abdi-Ranaldo (2017) effective spread.
-
-    Parameters
-    ----------
-    prices : pd.DataFrame
-        OHLCV price series containing close, high, and low price vectors.
-
-    Returns
-    -------
-    pd.Series
-        Daily effective percentage bid-ask spread.
-    """
-    df = prices[[close_col, high_col, low_col]].dropna()
-    c = df[close_col].values.astype(np.float64)
-    h = df[high_col].values.astype(np.float64)
-    l = df[low_col].values.astype(np.float64)
+    Compute daily Abdi-Ranaldo (2017) effective bid-ask spread.
     
-    spread_values = _abdi_ranaldo_kernel(c, h, l)
-    return pd.Series(spread_values, index=df.index, name="abdi_ranaldo_spread")
+    Parameters:
+    -----------
+    prices : pd.DataFrame
+        OHLC dataset containing High, Low, and Close price series.
+        
+    Returns:
+    --------
+    pd.Series
+        Daily effective spread estimates clipped at zero.
+    """
+    df = prices[[high_col, low_col, close_col]].dropna()
+    h = np.log(df[high_col].values.astype(np.float64))
+    l = np.log(df[low_col].values.astype(np.float64))
+    c = np.log(df[close_col].values.astype(np.float64))
+    
+    spread_arr = _abdi_ranaldo_kernel(h, l, c)
+    return pd.Series(spread_arr, index=df.index, name="abdi_ranaldo_spread")
 
 def abdi_ranaldo_monthly(spread_daily: pd.Series) -> pd.Series:
-    """Resample daily Abdi-Ranaldo spreads to monthly frequency via arithmetic mean."""
+    """Aggregate daily Abdi-Ranaldo spreads to monthly frequency."""
     return spread_daily.resample("ME").mean()
