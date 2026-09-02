@@ -25,11 +25,37 @@ if str(root_dir) not in sys.path:
 from src.data.duckdb_engine import get_engine
 from src.liquidity.market_impact import calculate_execution_slippage, ANCHOR_ADV_CR
 
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import Response
+
 app = FastAPI(
     title="MF Liquidity India Microstructure API",
     version="2.0.0",
     description="High-frequency econometric query engine and execution simulator."
 )
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response: Response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Content-Security-Policy"] = "default-src 'self'"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        return response
+
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8501", "https://share.streamlit.io"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 
 class ExecutionRequest(BaseModel):
     ticker: str = Field(default="RELIANCE", description="Asset symbol")

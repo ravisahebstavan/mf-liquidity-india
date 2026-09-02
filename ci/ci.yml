@@ -30,12 +30,21 @@ jobs:
 
       - name: AST Security Audit (Bandit)
         run: |
-          bandit -r src/ scripts/ app.py -ll -ii || true
+          bandit -r src/ scripts/ app.py api/ -ll -ii
+
+      - name: Run Pytest Test Suite
+        run: |
+          pytest -v
 
       - name: Run End-to-End Econometric Pipeline Audit
         run: |
           python scripts/run_pipeline_audit.py
 
+      - name: Verify Academic LaTeX Manuscript Generation
+        run: |
+          python scripts/generate_latex_paper.py
+
       - name: Test Streamlit Application Compilation
         run: |
           python -c "import app; print('Streamlit app compilation check passed')"
+
