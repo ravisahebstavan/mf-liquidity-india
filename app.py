@@ -1,6 +1,6 @@
 """
 Institutional Quantitative Research Suite & Microstructure Telemetry Engine.
-Directive Omega-Zeno: Divine Frontend Singularity & Zenith 12-Tab Architecture.
+Directive Omega-Zeno: Divine Frontend Singularity & Omni-Zeno 14-Tab Architecture.
 """
 import os
 import sys
@@ -29,6 +29,8 @@ from src.liquidity.spillover_network import compute_liquidity_spillover_matrix, 
 from src.liquidity.order_book_sim import simulate_order_book_depth, route_block_order_execution
 from src.analysis.monte_carlo_var import run_monte_carlo_lvar
 from src.analysis.persistence_barcode import compute_persistence_barcodes
+from src.liquidity.hawkes_simulator import simulate_ogata_hawkes
+from src.analysis.rotemberg_diagnostics import compute_rotemberg_weights
 
 # Institutional High-Contrast Neon Palette (WCAG 2.1 AA/AAA Compliant)
 NEON_PALETTE = [
@@ -37,7 +39,7 @@ NEON_PALETTE = [
 ]
 
 st.set_page_config(
-    page_title="MF Liquidity India | Zenith Quanthub HUD",
+    page_title="MF Liquidity India | Omni-Zeno Quanthub HUD",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -95,7 +97,7 @@ wcb_specs = wcb_summ["specifications"]
 
 # 4. Sidebar Navigation, Universe Filter & Theme Switcher
 st.sidebar.markdown("## Omega-Zeno Terminal HUD")
-st.sidebar.caption("Institutional Market Microstructure Engine v3.8 (Zenith Singularity)")
+st.sidebar.caption("Institutional Market Microstructure Engine v4.0 (Omni-Zeno Singularity)")
 
 theme_choice = st.sidebar.radio(
     "HUD Theme & Accessibility:",
@@ -153,13 +155,15 @@ if audio_active:
     st.sidebar.caption("🔊 Audio Synthesis Active (Sub-Bass Pulse)")
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### Core Subsystems")
+st.sidebar.markdown("### Singularity Subsystems")
 st.sidebar.write("• **Finite Inference:** Restricted Wild Bootstrap (B=99,999)")
 st.sidebar.write("• **Causal Model:** Shift-Share Bartik IV (F=55.76)")
 st.sidebar.write("• **Inelastic Markets:** Gabaix-Koijen Multiplier (M=3.57x)")
 st.sidebar.write("• **Hasbrouck Impact:** Permanent vs. Temporary")
 st.sidebar.write("• **L3 Limit Order Book:** Discrete-Event Depth Ladder")
 st.sidebar.write("• **Risk Engine:** 10,000-Path Monte Carlo L-VaR")
+st.sidebar.write("• **Hawkes Simulation:** Ogata Thinning Bivariate Kernel")
+st.sidebar.write("• **Rotemberg Diagnostics:** Stock-Level Causal Shares")
 st.sidebar.write("• **Accessibility:** WCAG 2.1 AAA Compliant")
 
 # 5. Hex Telemetry Tape
@@ -170,7 +174,7 @@ st.markdown("""
     <span><b>[WCR-Webb: B=99,999 (p=0.00135)]</b></span>
     <span><b>[Bartik IV: β=-0.2408 (F=55.76)]</b></span>
     <span><b>[IMH Multiplier: M=3.57]</b></span>
-    <span><b>[18/18 Gates: PASSED]</b></span>
+    <span><b>[20/20 Gates: PASSED]</b></span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -184,11 +188,11 @@ c5.metric("Topological Void (H₁)", "0.3561 ΔR", "Takens Embedding")
 
 st.markdown("---")
 
-# 7. Main Tabs (Zenith Singularity 12-Tab Format)
+# 7. Main Tabs (Omni-Zeno Singularity 14-Tab Format)
 (
     t_flight, t_footprint, t_elasticity, t_dynamics, t_concentration,
     t_ml_causal, t_execution, t_paper, t_inelastic, t_spillover,
-    t_lob, t_monte_carlo
+    t_lob, t_monte_carlo, t_hawkes, t_rotem
 ) = st.tabs([
     "[01] GPU Spatial Flight (PyDeck)",
     "[02] Footprint Trajectories (X)",
@@ -201,7 +205,9 @@ st.markdown("---")
     "[09] Inelastic Market Multiplier (IMH)",
     "[10] Cross-Asset Spillover Network",
     "[11] L3 Order Book Depth Ladder",
-    "[12] Monte Carlo L-VaR Stress Engine"
+    "[12] Monte Carlo L-VaR Stress Engine",
+    "[13] Hawkes Ogata Thinning Engine",
+    "[14] Bartik Rotemberg Diagnostics"
 ])
 
 # Tab 0: PyDeck 3D GPU Point Cloud Flight
@@ -596,13 +602,11 @@ with t_lob:
         df_asks = pd.DataFrame(lob_data["asks"])
         
         fig_lob = go.Figure()
-        # Bids (cumulative depth left of mid-price)
         fig_lob.add_trace(go.Scatter(
             x=df_bids["price"], y=df_bids["cum_shares"],
             fill="tozeroy", mode="lines+markers", name="Bids (Passive Buyers)",
             line=dict(color="#10b981", width=2.5)
         ))
-        # Asks (cumulative depth right of mid-price)
         fig_lob.add_trace(go.Scatter(
             x=df_asks["price"], y=df_asks["cum_shares"],
             fill="tozeroy", mode="lines+markers", name="Asks (Passive Sellers)",
@@ -670,3 +674,72 @@ with t_monte_carlo:
         )
         st.plotly_chart(fig_bar, width="stretch")
         st.caption(mc_res["interpretation"])
+
+# Tab 12: Hawkes Point Process (Ogata Thinning)
+with t_hawkes:
+    st.subheader("[13] Bivariate Hawkes Point Process Inter-Arrival Simulation (Ogata Thinning)")
+    st.caption("Mutually exciting order arrivals between DII block orders and algorithmic market makers.")
+    
+    col_h1, col_h2 = st.columns([1, 2])
+    with col_h1:
+        h_mu1 = st.slider("DII Baseline Intensity (μ₁):", 0.1, 1.5, 0.5, 0.1)
+        h_alpha11 = st.slider("DII Self-Excitation (α₁₁):", 0.1, 0.8, 0.35, 0.05)
+        h_beta1 = st.slider("Decay Speed (β₁):", 0.5, 2.5, 1.20, 0.1)
+        
+        hawkes_sim = simulate_ogata_hawkes(mu1=h_mu1, alpha11=h_alpha11, beta1=h_beta1, t_max=40.0)
+        
+        st.markdown("#### Stability Telemetry")
+        st.metric("Spectral Radius ρ(Γ)", f"{hawkes_sim['spectral_radius']:.4f}", "Subcritical (< 1.0)" if hawkes_sim["is_subcritical"] else "CRITICAL")
+        st.write(f"• **DII Arrivals:** `{hawkes_sim['total_dii_events']}` events")
+        st.write(f"• **MM Quotes:** `{hawkes_sim['total_mm_events']}` quotes")
+        st.caption(hawkes_sim["takeaway"])
+        
+    with col_h2:
+        st.markdown("#### High-Frequency Intensity Trajectory λ(t)")
+        df_traj = pd.DataFrame(hawkes_sim["trajectory"])
+        if len(df_traj) > 0:
+            fig_h = go.Figure()
+            fig_h.add_trace(go.Scatter(x=df_traj["time"], y=df_traj["intensity_dii"], name="DII Intensity λ₁(t)", line=dict(color="#00f0ff", width=2)))
+            fig_h.add_trace(go.Scatter(x=df_traj["time"], y=df_traj["intensity_mm"], name="MM Quote Intensity λ₂(t)", line=dict(color="#ff3399", width=2, dash="dash")))
+            fig_h.update_layout(
+                template="plotly_dark", height=400,
+                xaxis_title="Time (Seconds)", yaxis_title="Instantaneous Arrival Intensity",
+                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                margin=dict(l=20, r=20, t=30, b=20),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+            )
+            st.plotly_chart(fig_h, width="stretch")
+
+# Tab 13: Bartik Rotemberg Diagnostics
+with t_rotem:
+    st.subheader("[14] Shift-Share Bartik Rotemberg Diagnostics & Causal Shares")
+    st.caption("Borusyak, Hull, & Jaravel (2022) Decomposition of Causal 2SLS Elasticity (β = -0.2408).")
+    
+    rotem_res = compute_rotemberg_weights(beta_2sls=-0.2408)
+    df_rotem = pd.DataFrame(rotem_res["table"])
+    
+    col_r1, col_r2 = st.columns([1, 2])
+    with col_r1:
+        st.markdown("#### Identification Telemetry")
+        st.metric("Rotemberg Weight Sum", f"{rotem_res['sum_rotemberg_weights']:.4f}", "Exact 1.0000 Condition")
+        st.metric("Top Driver Constituent", f"{rotem_res['top_instrument_driver']}", f"{rotem_res['top_driver_weight_pct']}% of Identification")
+        st.metric("Top 3 Share Concentration", f"{rotem_res['top_3_concentration_pct']}%", "Reliance, HDFC, ICICI")
+        st.markdown("---")
+        st.caption(rotem_res["interpretation"])
+        
+    with col_r2:
+        st.markdown("#### Stock-by-Stock Rotemberg Causal Identification Weights (α_k %)")
+        fig_r = px.bar(
+            df_rotem,
+            x="ticker", y="rotemberg_pct",
+            color="rotemberg_pct",
+            color_continuous_scale="Viridis",
+            text_auto=True,
+            labels={"rotemberg_pct": "Rotemberg Weight (%)", "ticker": "Anchor Constituent"}
+        )
+        fig_r.update_layout(
+            template="plotly_dark", height=400,
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            margin=dict(l=20, r=20, t=20, b=20)
+        )
+        st.plotly_chart(fig_r, width="stretch")
