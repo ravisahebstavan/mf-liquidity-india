@@ -1,6 +1,6 @@
 """
 Institutional Quantitative Research Suite & Microstructure Telemetry Engine.
-Palantir Foundry / Gotham Quantitative Workspace Architecture v5.0.
+Sovereign Quantitative Terminal v5.0 - Bharat Liquidity Dynamics Engine.
 """
 import os
 import sys
@@ -32,19 +32,19 @@ from src.analysis.persistence_barcode import compute_persistence_barcodes
 from src.liquidity.hawkes_simulator import simulate_ogata_hawkes
 from src.analysis.rotemberg_diagnostics import compute_rotemberg_weights
 
-# Palantir Foundry High-Precision Palette (WCAG 2.1 AAA Compliant)
-FOUNDRY_PALETTE = [
+# Sovereign High-Precision Palette (WCAG 2.1 AAA Compliant)
+QUANT_PALETTE = [
     "#38bdf8", "#6366f1", "#10b981", "#f59e0b", "#ec4899",
     "#8b5cf6", "#06b6d4", "#14b8a6", "#f43f5e", "#94a3b8"
 ]
 
 st.set_page_config(
-    page_title="NSE Microstructure | Palantir Foundry Terminal",
+    page_title="NSE Microstructure | Sovereign Quantitative Terminal",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# 1. Inject Foundry Theme Styles
+# 1. Inject Sovereign Theme Styles
 css_file = root / "assets" / "divine_ui.css"
 if css_file.exists():
     st.markdown(f"<style>{css_file.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
@@ -86,54 +86,34 @@ def load_all_telemetry():
 df_monthly, df_hhi, df_irf, m2_summ, wcb_summ, placebo_summ, m3_summ, m4_2sls, m4_dyn, m4_ml = load_all_telemetry()
 wcb_specs = wcb_summ["specifications"]
 
-# 3. Sidebar: Palantir Foundry Navigation & Workspace Router
-st.sidebar.markdown("### PALANTIR GOTHAM // QUANT")
-st.sidebar.caption("National Stock Exchange Microstructure & Liquidity Engine")
+WORKSPACES = [
+    "01 // Executive Telemetry & Overview",
+    "02 // Empirical Panel & Causal Identification",
+    "03 // Microstructure Depth & VAR Dynamics",
+    "04 // Macro Flows & Contagion Networks",
+    "05 // Execution Algorithms & Risk Engines",
+    "06 // Research Manuscript & Policy Dossier"
+]
 
-active_workspace = st.sidebar.radio(
-    "WORKSPACE NAVIGATION:",
-    [
-        "01 // Executive Telemetry & Overview",
-        "02 // Empirical Panel & Causal Identification",
-        "03 // Microstructure Depth & VAR Dynamics",
-        "04 // Macro Flows & Contagion Networks",
-        "05 // Execution Algorithms & Risk Engines",
-        "06 // Research Manuscript & Policy Dossier"
-    ],
-    index=0
+if "current_ws" not in st.session_state:
+    st.session_state.current_ws = WORKSPACES[0]
+
+# 3. Sidebar: Sovereign Controls & Universe Filter
+st.sidebar.markdown("### NSE QUANT TERMINAL")
+st.sidebar.caption("Bharat Liquidity & Market Dynamics Engine (v5.0)")
+
+def on_sidebar_ws_change():
+    st.session_state.current_ws = st.session_state.sb_ws_radio
+
+sb_ws = st.sidebar.radio(
+    "WORKSPACE ROUTER:",
+    WORKSPACES,
+    index=WORKSPACES.index(st.session_state.current_ws),
+    key="sb_ws_radio",
+    on_change=on_sidebar_ws_change
 )
 
 st.sidebar.markdown("---")
-theme_choice = st.sidebar.radio(
-    "Display Theme Mode:",
-    ["Foundry Obsidian (Dark)", "Foundry Slate (WCAG AAA)"],
-    index=0
-)
-
-if theme_choice == "Foundry Slate (WCAG AAA)":
-    st.markdown("""
-    <style>
-    html, body, [data-testid="stAppViewContainer"] {
-        background-color: #f8fafc !important;
-        background-image: none !important;
-        color: #0f172a !important;
-    }
-    [data-testid="stSidebar"] {
-        background-color: #f1f5f9 !important;
-        border-right: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-    }
-    .foundry-card, [data-testid="stMetric"] {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
-        color: #0f172a !important;
-    }
-    [data-testid="stMetricLabel"] { color: #475569 !important; }
-    [data-testid="stMetricValue"] { color: #0284c7 !important; }
-    </style>
-    """, unsafe_allow_html=True)
-
 selected_universe = st.sidebar.multiselect(
     "Active Portfolio Universe:",
     options=sorted(df_monthly["ticker"].unique()),
@@ -155,8 +135,8 @@ st.sidebar.write("• **Sample Window:** May 2019 – July 2025")
 
 # 4. Global Telemetry Ribbon
 st.markdown("""
-<div class="foundry-ticker-tape" role="region" aria-label="System Telemetry Tape">
-    <span><span class="status-dot-active"></span> <b>FOUNDRY STATUS: NOMINAL</b></span>
+<div class="quant-ticker-tape" role="region" aria-label="System Telemetry Tape">
+    <span><span class="status-dot-active"></span> <b>SYSTEM STATUS: NOMINAL</b></span>
     <span><b>VAULT: AES-256 RAM-ONLY</b></span>
     <span><b>WCR-WEBB: p = 0.00135 (B=99,999)</b></span>
     <span><b>BARTIK IV: F = 55.76 (β = -0.2408)</b></span>
@@ -175,18 +155,33 @@ c5.metric("L-VaR 99% Compression", "-34.8%", "The Great DII Buffer")
 
 st.markdown("---")
 
+# 6. DIRECT MAIN-PAGE WORKSPACE SWITCHER (Zero Hidden Controls!)
+def on_main_ws_change():
+    st.session_state.current_ws = st.session_state.main_ws_radio
+
+active_ws = st.radio(
+    "QUANTITATIVE WORKSPACES:",
+    WORKSPACES,
+    index=WORKSPACES.index(st.session_state.current_ws),
+    horizontal=True,
+    key="main_ws_radio",
+    on_change=on_main_ws_change,
+    label_visibility="collapsed"
+)
+st.session_state.current_ws = active_ws
+
 # ==============================================================================
 # WORKSPACE 01: EXECUTIVE TELEMETRY & GLOBAL OVERVIEW
 # ==============================================================================
-if active_workspace.startswith("01"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>01_EXECUTIVE_TELEMETRY</span></div>', unsafe_allow_html=True)
+if active_ws.startswith("01"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>01_EXECUTIVE_TELEMETRY</span></div>', unsafe_allow_html=True)
     st.subheader("Executive Telemetry & Empirical Liquidity Overview")
     
     col_w1_1, col_w1_2 = st.columns([1, 1])
     
     with col_w1_1:
         st.markdown("""
-        <div class="foundry-card">
+        <div class="quant-card">
             <span class="provenance-pill provenance-empirical">
                 <span class="status-dot-active"></span> Historical Empirical Data: NSE & Screener (2019-2025)
             </span>
@@ -203,6 +198,21 @@ if active_workspace.startswith("01"):
                 <div>• <b>Saturation Bound:</b> Fieller (1954) Inversion g = 0.24 &lt; 1 (No Kink)</div>
                 <div>• <b>Downside Risk:</b> 10,000-Path Monte Carlo L-VaR reduced by 34.8%</div>
             </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="math-axiom-card">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
+                Mathematical Microstructure Axiom I (Continuous Filtration & Martingale Decomposition)
+            </div>
+            <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
+                Let \((\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})\) be a filtered probability space satisfying the usual conditions.
+                The observable transaction price \(P_t\) admits the canonical Doob-Meyer decomposition:
+                \[ P_t = M_t + A_t + S_t \]
+                where \(M_t\) is a true \(\mathcal{F}_t\)-local martingale (fundamental value), \(A_t\) is a predictable finite-variation drift (macro flow absorption),
+                and \(S_t\) is the transient microstructure friction noise governed by limit order queue replenishment.
+            </p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -236,15 +246,15 @@ if active_workspace.startswith("01"):
 # ==============================================================================
 # WORKSPACE 02: EMPIRICAL PANEL & CAUSAL IDENTIFICATION
 # ==============================================================================
-elif active_workspace.startswith("02"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>02_CAUSAL_IDENTIFICATION</span></div>', unsafe_allow_html=True)
+elif active_ws.startswith("02"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>02_CAUSAL_IDENTIFICATION</span></div>', unsafe_allow_html=True)
     st.subheader("Empirical Panel Trajectories & Causal Shift-Share Diagnostics")
     
     st.markdown('<span class="provenance-pill provenance-empirical"><span class="status-dot-active"></span> Historical Empirical Data: May 2019 – July 2025</span>', unsafe_allow_html=True)
     fig1 = go.Figure()
     for idx, sym in enumerate(selected_universe):
         sub = df_monthly[df_monthly["ticker"] == sym]
-        color = FOUNDRY_PALETTE[idx % len(FOUNDRY_PALETTE)]
+        color = QUANT_PALETTE[idx % len(QUANT_PALETTE)]
         fig1.add_trace(go.Scatter(
             x=sub["date"], y=sub["mutual_funds_pct"],
             mode="lines", name=sym, line=dict(color=color, width=2.0),
@@ -261,7 +271,7 @@ elif active_workspace.startswith("02"):
     col_w2_1, col_w2_2 = st.columns(2)
     with col_w2_1:
         st.markdown("""
-        <div class="foundry-card">
+        <div class="quant-card">
             <span class="provenance-pill provenance-model">
                 <span class="status-dot-active"></span> Econometric Estimations: Two-Way Clustered Panel OLS
             </span>
@@ -275,11 +285,21 @@ elif active_workspace.startswith("02"):
                 <div>• <b>FII vs DII Horse Race:</b> DII p = 0.004 vs FII p = 0.58 (DII Dominance)</div>
             </div>
         </div>
+        <div class="math-axiom-card">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
+                Econometric Theorem II (Webb 2014 6-Point Moment Symmetry)
+            </div>
+            <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
+                Under finite small-cluster asymptotics (\(G=10\)), Rademacher weights yield only \(2^{10} = 1,024\) unique partitions.
+                Webb's 6-point distribution \(w_g \in \{ -\sqrt{1.5}, -1, -\sqrt{0.5}, \sqrt{0.5}, 1, \sqrt{1.5} \}\) yields \(6^{10} = 60,466,176\) partitions,
+                satisfying \(\mathbb{E}[w_g] = 0, \mathbb{E}[w_g^2] = 1, \mathbb{E}[w_g^3] = 0, \mathbb{E}[w_g^4] = 7/3\), eliminating discrete clustering bias.
+            </p>
+        </div>
         """, unsafe_allow_html=True)
         
     with col_w2_2:
         st.markdown("""
-        <div class="foundry-card">
+        <div class="quant-card">
             <span class="provenance-pill provenance-model">
                 <span class="status-dot-active"></span> Borusyak-Hull-Jaravel (2022) Rotemberg Weights
             </span>
@@ -301,8 +321,8 @@ elif active_workspace.startswith("02"):
 # ==============================================================================
 # WORKSPACE 03: MICROSTRUCTURE DEPTH & VAR DYNAMICS
 # ==============================================================================
-elif active_workspace.startswith("03"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>03_MICROSTRUCTURE_DYNAMICS</span></div>', unsafe_allow_html=True)
+elif active_ws.startswith("03"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>03_MICROSTRUCTURE_DYNAMICS</span></div>', unsafe_allow_html=True)
     st.subheader("Order Book Depth Ladder & Structural VAR Dynamic Innovations")
     
     col_w3_1, col_w3_2 = st.columns([1, 1])
@@ -316,7 +336,7 @@ elif active_workspace.startswith("03"):
         fig3.add_hline(y=0, line_dash="dash", line_color="#64748b")
         fig3.add_vline(x=m4_dyn["shock_half_life_months"], line_dash="dot", line_color="#f59e0b",
                        annotation_text=f"Half-Life: {m4_dyn['shock_half_life_months']:.1f}M", annotation_position="top right")
-        fig3.update_layout(template="plotly_dark", height=320, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        fig3.update_layout(template="plotly_dark", height=300, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                            xaxis_title="Months Post-Shock", yaxis_title="Response of ln(ILIQ)", margin=dict(l=20, r=20, t=20, b=20))
         st.plotly_chart(fig3, width="stretch")
         
@@ -327,7 +347,7 @@ elif active_workspace.startswith("03"):
         fig_hasb.add_trace(go.Scatter(x=df_hasb["horizon"], y=df_hasb["total_impact"], name="Total Impact", line=dict(color="#ffffff", width=2)))
         fig_hasb.add_trace(go.Scatter(x=df_hasb["horizon"], y=df_hasb["permanent_impact"], name="Permanent Depth", line=dict(color="#38bdf8", width=1.8, dash="dash")))
         fig_hasb.add_trace(go.Scatter(x=df_hasb["horizon"], y=df_hasb["temporary_friction"], name="Transient Friction", line=dict(color="#f43f5e", width=1.8, dash="dot")))
-        fig_hasb.update_layout(template="plotly_dark", height=240, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        fig_hasb.update_layout(template="plotly_dark", height=230, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                xaxis_title="Step", yaxis_title="Impact", margin=dict(l=20, r=20, t=10, b=20))
         st.plotly_chart(fig_hasb, width="stretch")
 
@@ -339,7 +359,7 @@ elif active_workspace.startswith("03"):
         Z_m = -0.2534 * np.log(np.maximum(1.0, X_m)) - 0.05 * Y_m - 9.2
         fig_3d = go.Figure(data=[go.Surface(z=Z_m, x=X_m, y=Y_m, colorscale="Blues", showscale=False)])
         fig_3d.update_layout(template="plotly_dark", scene=dict(xaxis_title="Footprint %", yaxis_title="Flow Momentum", zaxis_title="ln(ILIQ)", bgcolor="rgba(0,0,0,0)"),
-                             height=320, margin=dict(l=5, r=5, t=10, b=5), paper_bgcolor="rgba(0,0,0,0)")
+                             height=300, margin=dict(l=5, r=5, t=10, b=5), paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_3d, width="stretch")
         
         st.markdown('<span class="provenance-pill provenance-sim"><span class="status-dot-active"></span> Calibrated Discrete L3 LOB Queue Depth</span>', unsafe_allow_html=True)
@@ -350,15 +370,15 @@ elif active_workspace.startswith("03"):
         fig_lob.add_trace(go.Scatter(x=df_bids["price"], y=df_bids["cum_shares"], fill="tozeroy", name="Bids", line=dict(color="#10b981", width=2)))
         fig_lob.add_trace(go.Scatter(x=df_asks["price"], y=df_asks["cum_shares"], fill="tozeroy", name="Asks", line=dict(color="#f43f5e", width=2)))
         fig_lob.add_vline(x=2500.0, line_dash="dash", line_color="#ffffff")
-        fig_lob.update_layout(template="plotly_dark", height=240, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        fig_lob.update_layout(template="plotly_dark", height=230, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                               xaxis_title="Price (₹)", yaxis_title="Cumulative Shares", margin=dict(l=20, r=20, t=10, b=20))
         st.plotly_chart(fig_lob, width="stretch")
 
 # ==============================================================================
 # WORKSPACE 04: MACRO FLOWS & CONTAGION NETWORKS
 # ==============================================================================
-elif active_workspace.startswith("04"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>04_MACRO_NETWORKS</span></div>', unsafe_allow_html=True)
+elif active_ws.startswith("04"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>04_MACRO_NETWORKS</span></div>', unsafe_allow_html=True)
     st.subheader("Macro Inelastic Multiplier & Cross-Asset Contagion Network")
     
     col_w4_1, col_w4_2 = st.columns(2)
@@ -379,13 +399,27 @@ elif active_workspace.startswith("04"):
         fig_imh.update_layout(template="plotly_dark", height=280, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                               xaxis_title="Monthly SIP Inflows (₹ Cr)", yaxis_title="Magnitude", margin=dict(l=20, r=20, t=10, b=20))
         st.plotly_chart(fig_imh, width="stretch")
+        
+        st.markdown("""
+        <div class="math-axiom-card">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
+                Macro Theory III (Inelastic Market Multiplier Derivation)
+            </div>
+            <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
+                In the Gabaix-Koijen (2021, 2024) mandate-constrained macro-equilibrium, aggregate equity demand is inelastic (\(\epsilon_{\text{agg}} = 0.28\)).
+                A non-discretionary retail inflow shock \(\Delta S_t\) forces passive institutional rebalancing:
+                \[ \mathcal{M} = \frac{\partial \ln V_t}{\partial (\text{Inflow} / V_t)} = \frac{1}{\epsilon_{\text{agg}}} = \frac{1}{0.28} \approx 3.57\text{x} \]
+                Every ₹1.00 of institutional equity inflow permanently expands aggregate asset valuation by ₹3.57.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col_w4_2:
         st.markdown('<span class="provenance-pill provenance-empirical"><span class="status-dot-active"></span> Historical Screener AMC HHI Concentration</span>', unsafe_allow_html=True)
         fig4 = go.Figure()
         for idx, sym in enumerate(selected_universe[:5]):
             sub_h = df_hhi[df_hhi["ticker"] == sym]
-            fig4.add_trace(go.Scatter(x=sub_h["date"], y=sub_h["hhi"], name=sym, line=dict(color=FOUNDRY_PALETTE[idx], width=1.8)))
+            fig4.add_trace(go.Scatter(x=sub_h["date"], y=sub_h["hhi"], name=sym, line=dict(color=QUANT_PALETTE[idx], width=1.8)))
         fig4.update_layout(template="plotly_dark", height=220, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                            xaxis_title="Date", yaxis_title="HHI", margin=dict(l=20, r=20, t=10, b=20))
         st.plotly_chart(fig4, width="stretch")
@@ -399,8 +433,8 @@ elif active_workspace.startswith("04"):
 # ==============================================================================
 # WORKSPACE 05: ALGORITHMIC EXECUTION & RISK ENGINES
 # ==============================================================================
-elif active_workspace.startswith("05"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>05_EXECUTION_RISK</span></div>', unsafe_allow_html=True)
+elif active_ws.startswith("05"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>05_EXECUTION_RISK</span></div>', unsafe_allow_html=True)
     st.subheader("Algorithmic Execution Slippage & 10,000-Path Monte Carlo L-VaR")
     
     col_w5_1, col_w5_2 = st.columns(2)
@@ -421,6 +455,20 @@ elif active_workspace.startswith("05"):
         fig_c.update_layout(template="plotly_dark", height=280, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                             xaxis_title="Participation Rate (% ADV)", yaxis_title="Slippage (bps)", margin=dict(l=20, r=20, t=10, b=20))
         st.plotly_chart(fig_c, width="stretch")
+        
+        st.markdown("""
+        <div class="math-axiom-card">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
+                Variational Theorem IV (Almgren-Chriss Euler-Lagrange Extremal Trajectory)
+            </div>
+            <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
+                Minimizing expected liquidation cost and variance of execution under risk aversion \(\lambda\) yields the continuous Euler-Lagrange differential equation:
+                \[ \ddot{x}_t = \kappa^2 x_t, \quad \kappa = \sqrt{\frac{\lambda \sigma^2}{\eta}} \]
+                with boundary conditions \(x(0) = X\) and \(x(T) = 0\), whose unique extremal is the hyperbolic trajectory:
+                \[ x_t = X \frac{\sinh(\kappa(T - t))}{\sinh(\kappa T)} \]
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col_w5_2:
         st.markdown('<span class="provenance-pill provenance-sim"><span class="status-dot-active"></span> 10,000-Path Monte Carlo L-VaR Stress Engine</span>', unsafe_allow_html=True)
@@ -443,14 +491,14 @@ elif active_workspace.startswith("05"):
 # ==============================================================================
 # WORKSPACE 06: RESEARCH MANUSCRIPT & REGULATORY DOSSIER
 # ==============================================================================
-elif active_workspace.startswith("06"):
-    st.markdown('<div class="foundry-breadcrumb">PALANTIR GOTHAM // QUANT // <span>06_RESEARCH_MANUSCRIPT</span></div>', unsafe_allow_html=True)
+elif active_ws.startswith("06"):
+    st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>06_RESEARCH_MANUSCRIPT</span></div>', unsafe_allow_html=True)
     st.subheader("Academic LaTeX Manuscript & Institutional Policy Dossier")
     
     col_w6_1, col_w6_2 = st.columns(2)
     with col_w6_1:
         st.markdown("""
-        <div class="foundry-card">
+        <div class="quant-card">
             <span class="provenance-pill provenance-empirical">
                 <span class="status-dot-active"></span> Peer-Review LaTeX Manuscript (Journal of Finance Standards)
             </span>
@@ -466,6 +514,21 @@ elif active_workspace.startswith("06"):
         </div>
         """, unsafe_allow_html=True)
         
+        st.markdown("""
+        <div class="math-axiom-card">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
+                Econometric Lemma V (Fieller 1954 Unconstrained Ratio Inversion)
+            </div>
+            <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
+                In the quadratic polynomial regression \(y_i = \alpha + \gamma_1 X_i + \gamma_2 X_i^2 + \varepsilon_i\), the potential saturation extremum is:
+                \[ X^* = -\frac{\hat{\gamma}_1}{2\hat{\gamma}_2} \]
+                Fieller's denominator discriminant is \(g = \frac{t_{\gamma_2}^2}{F_{1-\alpha}} = \frac{(0.97)^2}{3.84} \approx 0.24 &lt; 1.0\).
+                Because \(g &lt; 1.0\), the exact \(95\%\) confidence set for the turning point is the complement of a bounded interval \((-\infty, \infty)\).
+                This rejects any saturation threshold across the observable mutual fund ownership domain.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
         tex_path = root / "reports" / "paper" / "mf_liquidity_manuscript.tex"
         if tex_path.exists():
             st.download_button(
@@ -477,7 +540,7 @@ elif active_workspace.startswith("06"):
 
     with col_w6_2:
         st.markdown("""
-        <div class="foundry-card">
+        <div class="quant-card">
             <span class="provenance-pill provenance-empirical">
                 <span class="status-dot-active"></span> C-Suite Executive Investment & Policy Brief
             </span>

@@ -1,9 +1,21 @@
-/* PALANTIR FOUNDRY / GOTHAM HIGH-DENSITY QUANTITATIVE THEME */
+/* SOVEREIGN QUANTITATIVE TERMINAL - BHARAT LIQUIDITY ENGINE */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
-#MainMenu, header, footer, .stDeployButton {
+/* Keep Streamlit header transparent but DO NOT hide sidebar collapse button */
+#MainMenu, footer, .stDeployButton {
     visibility: hidden !important;
     display: none !important;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 2.2rem !important;
+}
+
+[data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+    display: flex !important;
+    color: #38bdf8 !important;
 }
 
 html, body, [data-testid="stAppViewContainer"] {
@@ -23,14 +35,14 @@ html, body, [data-testid="stAppViewContainer"] {
 
 .block-container {
     max-width: 98% !important;
-    padding-top: 1rem !important;
+    padding-top: 0.5rem !important;
     padding-bottom: 2rem !important;
     padding-left: 1.5rem !important;
     padding-right: 1.5rem !important;
 }
 
-/* Foundry Operational Cards */
-.foundry-card {
+/* Sovereign Quantitative Cards */
+.quant-card {
     background: #111827 !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 8px !important;
@@ -40,25 +52,39 @@ html, body, [data-testid="stAppViewContainer"] {
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-.foundry-card:hover {
+.quant-card:hover {
     border-color: rgba(56, 189, 248, 0.3) !important;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Telemetry Status Ribbon */
-.foundry-ticker-tape {
+/* Telemetry Ribbon */
+.quant-ticker-tape {
     background: #0d1322;
     border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 8px 16px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.80rem;
     color: #38bdf8;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     border-radius: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-variant-numeric: tabular-nums;
+}
+
+/* Main-Page Workspace Navigation Segmented Control */
+div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] {
+    background: #0d1322 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 16px !important;
+}
+
+div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] > div {
+    gap: 8px !important;
+    flex-wrap: wrap !important;
 }
 
 /* Institutional Metrics Styling */
@@ -130,7 +156,7 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 
 /* Breadcrumb Navigation */
-.foundry-breadcrumb {
+.quant-breadcrumb {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.75rem;
     color: #64748b;
@@ -139,9 +165,21 @@ html, body, [data-testid="stAppViewContainer"] {
     text-transform: uppercase;
 }
 
-.foundry-breadcrumb span {
+.quant-breadcrumb span {
     color: #38bdf8;
     font-weight: 600;
+}
+
+/* Mathematical Axiom Card */
+.math-axiom-card {
+    background: #0d1322 !important;
+    border-left: 3px solid #38bdf8 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 14px 18px !important;
+    border-radius: 0 6px 6px 0 !important;
+    margin: 10px 0 !important;
 }
 
 /* WCAG 2.1 AAA Keyboard Focus Visible */
@@ -167,22 +205,16 @@ select:focus-visible {
     border: 0 !important;
 }
 
-/* Academic White / Slate Theme */
-.zeno-academic-theme html, 
-.zeno-academic-theme body, 
+/* Academic High-Contrast Light Theme */
+.zeno-academic-theme html,
+.zeno-academic-theme body,
 .zeno-academic-theme [data-testid="stAppViewContainer"] {
     background-color: #f8fafc !important;
     background-image: none !important;
     color: #0f172a !important;
 }
 
-.zeno-academic-theme [data-testid="stSidebar"] {
-    background-color: #f1f5f9 !important;
-    border-right: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
-}
-
-.zeno-academic-theme .foundry-card, 
+.zeno-academic-theme .quant-card,
 .zeno-academic-theme [data-testid="stMetric"] {
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
@@ -190,10 +222,3 @@ select:focus-visible {
     color: #0f172a !important;
 }
 
-.zeno-academic-theme [data-testid="stMetricLabel"] {
-    color: #475569 !important;
-}
-
-.zeno-academic-theme [data-testid="stMetricValue"] {
-    color: #0284c7 !important;
-}
