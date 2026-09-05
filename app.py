@@ -7,6 +7,11 @@ import sys
 import json
 from pathlib import Path
 import streamlit as st
+from src.liquidity.propagator_kernel import simulate_transient_price_impact
+from src.analysis.double_machine_learning import run_double_machine_learning
+from src.liquidity.optimal_propagator_execution import solve_fredholm_optimal_execution
+from src.analysis.wavelet_multiscale import compute_modwt_wavelet_decomposition
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
