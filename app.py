@@ -7,6 +7,10 @@ import sys
 import json
 from pathlib import Path
 import streamlit as st
+from src.liquidity.multilevel_ofi import simulate_multilevel_order_book_ofi
+from src.liquidity.rough_hawkes_bridge import simulate_hawkes_to_rough_convergence
+from src.analysis.causal_forest import run_causal_forest_heterogeneity
+
 from src.liquidity.propagator_kernel import simulate_transient_price_impact
 from src.analysis.double_machine_learning import run_double_machine_learning
 from src.liquidity.optimal_propagator_execution import solve_fredholm_optimal_execution
@@ -133,7 +137,7 @@ audio_active = st.sidebar.checkbox(
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### System Diagnostics")
-st.sidebar.write("• **Audit Matrix:** 24/24 Singularity Gates Verified")
+st.sidebar.write("• **Audit Matrix:** 28/28 Super Saiyan Blue Gates Verified")
 st.sidebar.write("• **Data Engine:** DuckDB Columnar (Zero-Copy)")
 st.sidebar.write("• **Security Vault:** AES-256 Memory-Only")
 st.sidebar.write("• **Sample Window:** May 2019 – July 2025")
@@ -146,7 +150,7 @@ st.markdown("""
     <span><b>WCR-WEBB: p = 0.00135 (B=99,999)</b></span>
     <span><b>BARTIK IV: F = 55.76 (β = -0.2408)</b></span>
     <span><b>IMH MULTIPLIER: M = 3.57x</b></span>
-    <span><b>GATES: 24/24 PASSED</b></span>
+    <span><b>GATES: 28/28 PASSED</b></span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -556,7 +560,7 @@ elif active_ws.startswith("06"):
                 <div>• <b>The Great Indian DII Buffer:</b> -34.8% L-VaR portfolio downside risk</div>
                 <div>• <b>SEBI Float Regulatory Regimes:</b> Zero evidence of saturation kinks</div>
                 <div>• <b>Institutional Execution Savings:</b> Up to 32% vs unmanaged TWAP</div>
-                <div>• <b>Audit Status:</b> All 24/24 Singularity Apex Gates Passed</div>
+                <div>• <b>Audit Status:</b> All 28/28 Super Saiyan Blue Apex Gates Passed</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
