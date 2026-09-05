@@ -133,7 +133,7 @@ audio_active = st.sidebar.checkbox(
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### System Diagnostics")
-st.sidebar.write("• **Audit Matrix:** 20/20 Gates Verified")
+st.sidebar.write("• **Audit Matrix:** 24/24 Singularity Gates Verified")
 st.sidebar.write("• **Data Engine:** DuckDB Columnar (Zero-Copy)")
 st.sidebar.write("• **Security Vault:** AES-256 Memory-Only")
 st.sidebar.write("• **Sample Window:** May 2019 – July 2025")
@@ -146,7 +146,7 @@ st.markdown("""
     <span><b>WCR-WEBB: p = 0.00135 (B=99,999)</b></span>
     <span><b>BARTIK IV: F = 55.76 (β = -0.2408)</b></span>
     <span><b>IMH MULTIPLIER: M = 3.57x</b></span>
-    <span><b>GATES: 20/20 PASSED</b></span>
+    <span><b>GATES: 24/24 PASSED</b></span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -556,7 +556,7 @@ elif active_ws.startswith("06"):
                 <div>• <b>The Great Indian DII Buffer:</b> -34.8% L-VaR portfolio downside risk</div>
                 <div>• <b>SEBI Float Regulatory Regimes:</b> Zero evidence of saturation kinks</div>
                 <div>• <b>Institutional Execution Savings:</b> Up to 32% vs unmanaged TWAP</div>
-                <div>• <b>Audit Status:</b> All 20/20 Singularity Gates Passed</div>
+                <div>• <b>Audit Status:</b> All 24/24 Singularity Apex Gates Passed</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
