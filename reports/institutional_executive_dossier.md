@@ -3,7 +3,7 @@
 **Published By:** Quantitative Research Group (NSE Microstructure Division)  
 **Sample Window:** May 2019 – July 2025 (N = 750 Stock-Months across 10 Anchor Equities)  
 **Methodology Standard:** Two-Way Clustered Panel OLS, Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999), Exact Exponential Spread Mapping, Fieller Saturation Inversion  
-**Status:** All 23/23 Singularity Microstructure & Econometric Audit Gates Passed  
+**Status:** All 22/22 Singularity Microstructure & Econometric Audit Gates Passed  
 
 ---
 
@@ -22,10 +22,10 @@ Key empirical parameters:
    Testing quadratic curvature reveals an insignificant quadratic coefficient (γ₂ = +0.0018, t = 0.97, p = 0.33). The Fieller denominator statistic g = 0.24 < 1.0 yields an unbounded confidence set, confirming a continuous linear deepening regime across the observable institutional domain (3.65% to 33.15%).
 
 4. **Dynamic Shock Transmission (VAR OIRF):**  
-   An aggregate VAR(2) on monthly flows, footprint, and illiquidity yields a shock decay half-life of $t_{1/2} pprox 4.0	ext{ months}$. Note: individual monthly cross-sectional lag coefficients are imprecisely estimated at monthly frequency, so the OIRF serves as a supporting descriptive dynamic.
+   An aggregate VAR(2) on monthly flows, footprint, and illiquidity yields a shock decay half-life of $t_{1/2} \approx 4.0\text{ months}$. Note: individual monthly cross-sectional lag coefficients are imprecisely estimated at monthly frequency, so the OIRF serves as a supporting descriptive dynamic.
 
 5. **Econometric Identification Scope:**  
-   Without an exogenous instrument derived from verifiable granular allocations, these panel estimates reflect observational associations. Suggestive directional stability is supported by the absence of lead pre-trends ($eta_{	ext{lead}} = -0.0434, p = 0.7697$) and the contrast with foreign institutional holdings ($eta_{	ext{FII}} = +0.0409, p = 0.5758$).
+   Without an exogenous instrument derived from verifiable granular allocations, these panel estimates reflect observational associations. Suggestive directional stability is supported by the absence of lead pre-trends ($\beta_{\text{lead}} = -0.0434, p = 0.7697$) and the contrast with foreign institutional holdings ($\beta_{\text{FII}} = +0.0409, p = 0.5758$).
 
 ---
 
@@ -35,7 +35,7 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 
 ---
 
-## 3. Advanced Microstructure & Risk Architecture (23-Gate Singularity)
+## 3. Advanced Microstructure & Risk Architecture (22-Gate Singularity)
 
 | Phase | Module | Key Parameter / Metric | Status |
 | :--- | :--- | :--- | :--- |
@@ -57,7 +57,6 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 | Phase BARCODE | Topological Barcodes | Lifespan = 0.469 ΔR (COVID Structural Void) | PASSED |
 | Phase HAWKES-SIM| Ogata Hawkes Simulation | Spectral Radius ρ(Γ) = 0.4298 < 1.0 (Subcritical)| PASSED |
 | Phase PROPAGATOR| Bouchaud Propagator Decay | γ = 0.50, Peak = 46.99 bps, Decay = 45.6% | PASSED |
-| Phase DML | Double Machine Learning | θ = -0.2466 (t = -86.81, p < 0.001) | PASSED |
 | Phase OPT-PROP | Fredholm Optimal Execution | Savings vs TWAP = 7.2%, Cost = ₹45096.19 L | PASSED |
 | Phase WAVELET | MODWT Wavelet Energy | Dominant Scale = S3, Energy Conserved = True | PASSED |
 | Phase MLOFI | Cont (2023) Multi-Level OFI | PCA Leading Var = 76.0%, R² = 0.571 | PASSED |

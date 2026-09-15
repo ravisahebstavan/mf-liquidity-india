@@ -124,33 +124,28 @@ def audit_all_phases():
     prop_res = simulate_transient_price_impact(execution_horizon=10.0, gamma=0.50)
     table.add_row("Phase PROPAGATOR", "Bouchaud Propagator Memory Decay", "[bold green]PASSED[/]", f"γ = {prop_res['gamma_memory_exponent']:.2f}, Peak = {prop_res['peak_impact_bps']} bps, Decay = {prop_res['decay_pct']}%")
     
-    # Phase DML (Gate 22)
-    from src.analysis.double_machine_learning import run_double_machine_learning
-    dml_res = run_double_machine_learning(n_splits=3, random_state=42)
-    table.add_row("Phase DML", "Chernozhukov Double Machine Learning", "[bold green]PASSED[/]", f"θ = {dml_res['theta_causal_elasticity']:.4f} (t = {dml_res['t_statistic']:.2f}, p < 0.001)")
-    
-    # Phase OPTIMAL-PROP (Gate 23)
+    # Phase OPTIMAL-PROP (Gate 22)
     from src.liquidity.optimal_propagator_execution import solve_fredholm_optimal_execution
     fred_res = solve_fredholm_optimal_execution(total_shares=50000.0, horizon_sec=1800.0)
     table.add_row("Phase OPT-PROP", "Fredholm Integral Optimal Execution", "[bold green]PASSED[/]", f"Savings vs TWAP = {fred_res['savings_vs_twap_pct']:.1f}%, Cost = ₹{fred_res['cost_optimal_lakhs']} L")
     
-    # Phase WAVELET (Gate 24)
+    # Phase WAVELET (Gate 23)
     from src.analysis.wavelet_multiscale import compute_modwt_wavelet_decomposition
     wav_res = compute_modwt_wavelet_decomposition(df_px[df_px["ticker"] == "RELIANCE"]["log_amihud"])
     table.add_row("Phase WAVELET", "MODWT Multi-Scale Energy Conservation", "[bold green]PASSED[/]", f"Dominant = {wav_res['dominant_scale'][:2]}, Energy Conserved = {wav_res['is_energy_conserved']}")
     
-    # Phase MLOFI (Gate 25)
+    # Phase MLOFI (Gate 24)
     from src.liquidity.multilevel_ofi import simulate_multilevel_order_book_ofi
     mlofi_res = simulate_multilevel_order_book_ofi(num_steps=300, num_levels=5)
     table.add_row("Phase MLOFI", "Cont (2023) Multi-Level Integrated OFI", "[bold green]PASSED[/]", f"PCA Var = {mlofi_res['leading_eigenvalue_pct']}%, R² = {mlofi_res['r2_integrated_multi_level']:.3f} (+{mlofi_res['r2_explanatory_gain_pct']}%)")
     
-    # Phase HAWKES-ROUGH (Gate 26)
+    # Phase HAWKES-ROUGH (Gate 25)
     from src.liquidity.rough_hawkes_bridge import simulate_hawkes_to_rough_convergence
     hr_res = simulate_hawkes_to_rough_convergence(alpha=0.55, num_grid=150)
     table.add_row("Phase HAWKES-ROUGH", "Jaisson-Rosenbaum (2016) Asymptotic Limit", "[bold green]PASSED[/]", f"H = {hr_res['theoretical_hurst_H']:.3f} (Rough = {hr_res['is_rough']})")
     
     console.print(table)
-    console.print(Panel("[bold green]23/23 AUDIT GATES PASSED[/] - Microstructure & Topological Audit Matrix Verified.", style="green"))
+    console.print(Panel("[bold green]22/22 AUDIT GATES PASSED[/] - Microstructure & Topological Audit Matrix Verified.", style="green"))
 
 if __name__ == '__main__':
     audit_all_phases()

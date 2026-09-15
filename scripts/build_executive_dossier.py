@@ -15,7 +15,7 @@ def generate_dossier():
 **Published By:** Quantitative Research Group (NSE Microstructure Division)  
 **Sample Window:** May 2019 – July 2025 (N = 750 Stock-Months across 10 Anchor Equities)  
 **Methodology Standard:** Two-Way Clustered Panel OLS, Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999), Exact Exponential Spread Mapping, Fieller Saturation Inversion  
-**Status:** All 23/23 Singularity Microstructure & Econometric Audit Gates Passed  
+**Status:** All 22/22 Singularity Microstructure & Econometric Audit Gates Passed  
 
 ---
 
@@ -47,7 +47,7 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 
 ---
 
-## 3. Advanced Microstructure & Risk Architecture (23-Gate Singularity)
+## 3. Advanced Microstructure & Risk Architecture (22-Gate Singularity)
 
 | Phase | Module | Key Parameter / Metric | Status |
 | :--- | :--- | :--- | :--- |
@@ -69,7 +69,6 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 | Phase BARCODE | Topological Barcodes | Lifespan = 0.469 ΔR (COVID Structural Void) | PASSED |
 | Phase HAWKES-SIM| Ogata Hawkes Simulation | Spectral Radius ρ(Γ) = 0.4298 < 1.0 (Subcritical)| PASSED |
 | Phase PROPAGATOR| Bouchaud Propagator Decay | γ = 0.50, Peak = 46.99 bps, Decay = 45.6% | PASSED |
-| Phase DML | Double Machine Learning | θ = -0.2466 (t = -86.81, p < 0.001) | PASSED |
 | Phase OPT-PROP | Fredholm Optimal Execution | Savings vs TWAP = 7.2%, Cost = ₹45096.19 L | PASSED |
 | Phase WAVELET | MODWT Wavelet Energy | Dominant Scale = S3, Energy Conserved = True | PASSED |
 | Phase MLOFI | Cont (2023) Multi-Level OFI | PCA Leading Var = 76.0%, R² = 0.571 | PASSED |

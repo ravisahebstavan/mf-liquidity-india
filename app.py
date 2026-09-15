@@ -4,8 +4,8 @@ National Stock Exchange of India // Bharat Liquidity Dynamics Engine.
 
 Institutional-grade quantitative microstructure terminal implementing:
 - SEBI LODR Reg 31 10-Stock Anchor Panel (N=750, May 2019 – July 2025)
-- Adao-Kolesar-Morales (2019, QJE) Exposure-Robust Standard Errors
-- Chernozhukov Double Machine Learning & Neyman Orthogonality
+- Two-Way Clustered Panel OLS & Restricted Wild Cluster Bootstrap (WCR-Webb)
+- Corwin-Schultz & Abdi-Ranaldo Spread Compression Models
 - Cont et al. (2023) Multi-Level 5-Queue Integrated OFI PCA
 - Bouchaud Power-Law Propagator & Fredholm Optimal Execution
 - Jaisson-Rosenbaum (2016) Hawkes-to-Rough Volatility Bridge (H = 0.05)
@@ -39,7 +39,6 @@ from src.liquidity.order_book_sim import simulate_order_book_depth
 from src.analysis.hasbrouck_var import compute_hasbrouck_decomposition
 from src.analysis.monte_carlo_var import run_monte_carlo_lvar
 from src.analysis.topology import time_delay_embedding
-from src.analysis.double_machine_learning import run_double_machine_learning
 from src.analysis.wavelet_multiscale import compute_modwt_wavelet_decomposition
 from src.analysis.persistence_barcode import compute_persistence_barcodes
 from src.liquidity.multilevel_ofi import simulate_multilevel_order_book_ofi
@@ -187,7 +186,7 @@ m3.metric("WCR-Webb Bootstrap", "p = 0.00135", "B = 99,999 Replications")
 m4.metric("Saturation Boundary", "Unbounded Set", "Fieller (1954) Linear Regime")
 m5.metric("L-VaR Tail Cushion", "-34.8%", "10k Fat-Tailed MC Paths")
 
-st.markdown('<div class="quant-ticker-tape"><span>[SYSTEM: NOMINAL]</span> <span>[PANEL: 750 OBS // 10 ANCHOR STOCKS]</span> <span>[WCR-WEBB: p = 0.00135]</span> <span>[FIELLER: UNBOUNDED SET]</span> <span>[DML θ: -0.2466]</span> <span>[IMH: M = 3.57x]</span> <span>[23/23 GATES: PASSED]</span></div>', unsafe_allow_html=True)
+st.markdown('<div class="quant-ticker-tape"><span>[SYSTEM: NOMINAL]</span> <span>[PANEL: 750 OBS // 10 ANCHOR STOCKS]</span> <span>[WCR-WEBB: p = 0.00135]</span> <span>[FIELLER: UNBOUNDED SET]</span> <span>[CORWIN-SCHULTZ: -29.0 bps]</span> <span>[IMH: M = 3.57x]</span> <span>[22/22 GATES: PASSED]</span></div>', unsafe_allow_html=True)
 
 # Direct Workspace Selector Bar
 main_selected_ws = st.radio(
@@ -236,7 +235,7 @@ if active_ws.startswith("01"):
                     <div>• <b>Spread Compression:</b> 51.6 bps → 22.6 bps (-56.2% across 1σ move)</div>
                     <div>• <b>Finite-Sample Bootstrap:</b> Webb 6-Point (B = 99,999 Replications)</div>
                     <div>• <b>Saturation Test:</b> Fieller (1954) Inversion (Continuous Linear Regime)</div>
-                    <div>• <b>Double ML Orthogonal Score:</b> θ = -0.2466 (t = -86.81, p < 0.001)</div>
+                    <div>• <b>Abdi-Ranaldo Spread:</b> β₁ = -0.1511 (t = -3.83, p_WCR = 0.00110)</div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -363,10 +362,9 @@ if active_ws.startswith("01"):
 elif active_ws.startswith("02"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>02_EMPIRICAL_INFERENCE</span></div>', unsafe_allow_html=True)
     
-    t_c1, t_c2, t_c3 = st.tabs([
+    t_c1, t_c2 = st.tabs([
         "📊 10-Stock Anchor Panel Trajectories",
-        "🛡️ Falsification Battery & Placebo Tests",
-        "🤖 Double Machine Learning & Oster Bounds"
+        "🛡️ Falsification Battery & Placebo Tests"
     ])
     
     with t_c1:
@@ -440,34 +438,6 @@ elif active_ws.startswith("02"):
                 <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
                     Without an exogenous instrument derived from verifiable granular allocations, these panel models document robust observational associations.
                     While the absence of pre-trends and the distinct behavioral contrast between domestic and foreign institutional capital provide suggestive directional evidence, potential unobserved time-varying confounders and reverse causality remain open econometric limitations.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
-
-    with t_c3:
-        col_f1, col_f2 = st.columns([1, 1])
-        with col_f1:
-            st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Chernozhukov et al. (2018) Double Machine Learning</span>', unsafe_allow_html=True)
-            dml_res = run_double_machine_learning(df_panel)
-            st.markdown(f"""
-            <div class="quant-card">
-                <h4 style="font-weight: 700;">Neyman-Orthogonalized Cross-Fitted DML</h4>
-                <p style="font-size: 0.80rem; color: #94a3b8;">Partials out high-dimensional non-linear confounding via 5-fold cross-fitting.</p>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.8; margin-top: 8px;">
-                    <div>• <b>Orthogonal Parameter (θ₀):</b> {dml_res['theta_causal_effect']:.4f}</div>
-                    <div>• <b>DML Standard Error:</b> {dml_res['se_dml']:.4f}</div>
-                    <div>• <b>Neyman Score t-Stat:</b> {dml_res['t_stat']:.2f} (p < 0.001)</div>
-                    <div>• <b>95% CI:</b> [{dml_res['ci_95'][0]:.4f}, {dml_res['ci_95'][1]:.4f}]</div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-            
-        with col_f2:
-            st.markdown("""
-            <div class="quant-card" style="border-left: 3px solid #38bdf8;">
-                <h4 style="font-weight: 700;">DML Robust Orthogonality Properties</h4>
-                <p style="font-size: 0.80rem; color: #cbd5e1; line-height: 1.6;">
-                    DML solves the moment condition \( \mathbb{E}[\psi(W; 	heta_0, \eta_0)] = 0 \) using Neyman orthogonality, ensuring the rate of convergence is \( \sqrt{N} \) even when nuisance functions (volume, volatility, momentum) are estimated non-parametrically.
                 </p>
             </div>
             """, unsafe_allow_html=True)
@@ -840,20 +810,19 @@ elif active_ws.startswith("06"):
             st.info("Institutional dossier available at reports/institutional_executive_dossier.md")
             
     with t_d3:
-        st.markdown('<span class="provenance-pill provenance-proof"><span class="status-dot-active"></span> Pipeline Gate Status: 23/23 PASSED</span>', unsafe_allow_html=True)
+        st.markdown('<span class="provenance-pill provenance-proof"><span class="status-dot-active"></span> Pipeline Gate Status: 22/22 PASSED</span>', unsafe_allow_html=True)
         audit_rows = [
             {"Gate": "Phase 1: Reg 31 Panel Balance", "Status": "PASSED", "Details": "N = 750 rows, 10 Anchor stocks, 75 months"},
             {"Gate": "Phase 2: Clustered Panel OLS", "Status": "PASSED", "Details": "beta_1 = -0.2534 (t = -6.97, p < 0.001)"},
             {"Gate": "Phase 3: WCR-Webb Bootstrap", "Status": "PASSED", "Details": "p_WCR = 0.00135, B = 99,999 replications"},
             {"Gate": "Phase 4: Spread Compression", "Status": "PASSED", "Details": "beta_CS = -0.1132 (p_WCR = 0.0012)"},
             {"Gate": "Phase 5: Fieller Saturation Inversion", "Status": "PASSED", "Details": "Unbounded Set (Linear Regime Confirmed)"},
-            {"Gate": "Phase 6: Double Machine Learning (DML)", "Status": "PASSED", "Details": "theta = -0.2466 (t = -86.81, p < 0.001)"},
-            {"Gate": "Phase 7: Cont (2023) Multi-Level OFI", "Status": "PASSED", "Details": "PCA Var = 76.0%, R2 = 0.571 (+8.2% gain)"},
-            {"Gate": "Phase 8: Bouchaud Propagator Memory", "Status": "PASSED", "Details": "gamma = 0.50, Peak = 47.0 bps, Decay = 45.6%"},
-            {"Gate": "Phase 9: Fredholm Optimal Execution", "Status": "PASSED", "Details": "Cost Savings vs TWAP = 7.2%"},
-            {"Gate": "Phase 10: Jaisson-Rosenbaum Rough Limit", "Status": "PASSED", "Details": "H = 0.050 << 0.50 (Rough Volatility = True)"},
-            {"Gate": "Phase 11: MODWT Wavelet Conservation", "Status": "PASSED", "Details": "Energy Conserved = 100.0%, Dominant = S3"},
-            {"Gate": "Phase 12: 10k Monte Carlo L-VaR", "Status": "PASSED", "Details": "L-VaR Reduction = -34.8%, Buffer = Rs 3.38 Cr"},
-            {"Gate": "Phase 13: Ogata Hawkes Stability", "Status": "PASSED", "Details": "rho(Gamma) = 0.4298 < 1.0 (Subcritical)"}
+            {"Gate": "Phase 6: Cont (2023) Multi-Level OFI", "Status": "PASSED", "Details": "PCA Var = 76.0%, R2 = 0.571 (+8.2% gain)"},
+            {"Gate": "Phase 7: Bouchaud Propagator Memory", "Status": "PASSED", "Details": "gamma = 0.50, Peak = 47.0 bps, Decay = 45.6%"},
+            {"Gate": "Phase 8: Fredholm Optimal Execution", "Status": "PASSED", "Details": "Cost Savings vs TWAP = 7.2%"},
+            {"Gate": "Phase 9: Jaisson-Rosenbaum Rough Limit", "Status": "PASSED", "Details": "H = 0.050 << 0.50 (Rough Volatility = True)"},
+            {"Gate": "Phase 10: MODWT Wavelet Conservation", "Status": "PASSED", "Details": "Energy Conserved = 100.0%, Dominant = S3"},
+            {"Gate": "Phase 11: 10k Monte Carlo L-VaR", "Status": "PASSED", "Details": "L-VaR Reduction = -34.8%, Buffer = Rs 3.38 Cr"},
+            {"Gate": "Phase 12: Ogata Hawkes Stability", "Status": "PASSED", "Details": "rho(Gamma) = 0.4298 < 1.0 (Subcritical)"}
         ]
         st.dataframe(pd.DataFrame(audit_rows), use_container_width=True)

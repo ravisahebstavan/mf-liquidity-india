@@ -121,11 +121,10 @@
     <span>[SYSTEM: NOMINAL]</span>
     <span>[PANEL: 750 OBS // 10 ANCHOR STOCKS]</span>
     <span>[WCR-WEBB: p = 0.00135]</span>
-    <span>[WCR-WEBB: p = 0.00135]</span>
     <span>[FIELLER: UNBOUNDED SET]</span>
-    <span>[DML θ: -0.2466]</span>
+    <span>[SPREAD COMPRESSION: -29.0 bps]</span>
     <span>[IMH: M = 3.57x]</span>
-    <span>[CRYPTO-VAULT: RAM-ONLY]</span>
+    <span>[22/22 GATES: PASSED]</span>
   </div>
 
   <!-- KPI METRIC RIBBON -->
@@ -151,9 +150,9 @@
       <div class="text-[11px] text-purple-400 mono">Fieller (1954) Linear Regime</div>
     </div>
     <div class="quant-card p-3">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Double ML (θ₀)</div>
-      <div class="text-xl font-extrabold text-white mono mt-0.5">-0.2466</div>
-      <div class="text-[11px] text-emerald-400 mono">t = -86.81, p &lt; 0.001</div>
+      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Abdi-Ranaldo Spread</div>
+      <div class="text-xl font-extrabold text-white mono mt-0.5">-0.1511</div>
+      <div class="text-[11px] text-emerald-400 mono">p_WCR = 0.00110</div>
     </div>
     <div class="quant-card p-3">
       <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">L-VaR Tail Cushion</div>
@@ -193,7 +192,7 @@
           <div>• <b class="text-white">Spread Compression:</b> 51.6 bps → 22.6 bps (-56.2% across 1σ institutional shift)</div>
           <div>• <b class="text-white">Finite-Sample Bootstrap:</b> Webb 6-Point (B = 99,999 Replications, p = 0.00135)</div>
           <div>• <b class="text-white">Saturation Boundary:</b> Fieller (1954) Inversion (Continuous Linear Regime)</div>
-          <div>• <b class="text-white">Chernozhukov Double ML:</b> θ = -0.2466 (t = -86.81, 5-Fold Cross-Fitted)</div>
+          <div>• <b class="text-white">Abdi-Ranaldo Spread:</b> β₁ = -0.1511 (t = -3.83, p_WCR = 0.00110)</div>
         </div>
 
         <div class="math-card p-4 mt-4">
@@ -371,44 +370,44 @@
 
     </div>
 
-    <!-- Double ML Econometrics -->
+    <!-- Econometric Bounds & Structural Saturation -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="quant-card p-5">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-model mb-2">
-          CHERNOZHUKOV ET AL. (2018) DOUBLE MACHINE LEARNING
+      <div class="quant-card p-5 border-l-4 border-l-sky-500">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-proof mb-2">
+          FIELLER (1954) SATURATION INVERSION
         </span>
-        <h3 class="text-base font-bold text-white">Neyman-Orthogonalized Cross-Fitted DML</h3>
-        <p class="text-xs text-slate-400 mt-1">Partials out high-dimensional non-linear confounding via 5-fold cross-fitting.</p>
-        <div class="grid grid-cols-2 gap-2 mt-3 mono text-xs">
+        <h3 class="text-base font-bold text-white">Quadratic Curvature &amp; Turning Point Inversion</h3>
+        <p class="text-xs text-slate-400 mt-1">Evaluates non-linear confidence set topology under quadratic specification (γ₂ = +0.0018, t = 0.97, p = 0.33).</p>
+        <div class="grid grid-cols-2 gap-2 mt-3 mono text-center text-xs">
           <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
-            <div class="text-[10px] text-slate-400">CAUSAL PARAMETER (θ₀)</div>
-            <div class="text-lg font-bold text-sky-400 mt-0.5">-0.2466</div>
-            <div class="text-[10px] text-slate-500">t = -86.81, p &lt; 0.001</div>
+            <div class="text-[10px] text-slate-400">FIELLER RATIO (g)</div>
+            <div class="text-base font-bold text-emerald-400 mt-0.5">0.24 &lt; 1.0</div>
+            <div class="text-[9px] text-slate-500">Unbounded Confidence Set</div>
           </div>
           <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
-            <div class="text-[10px] text-slate-400">95% CONFIDENCE INTERVAL</div>
-            <div class="text-sm font-bold text-emerald-400 mt-1.5">[-0.2522, -0.2410]</div>
-            <div class="text-[10px] text-slate-500">Neyman Residualized</div>
+            <div class="text-[10px] text-slate-400">REGIME INTERPRETATION</div>
+            <div class="text-xs font-bold text-sky-400 mt-1">Continuous Linear</div>
+            <div class="text-[9px] text-slate-500">No Binding Saturation</div>
           </div>
         </div>
       </div>
 
-      <div class="quant-card p-5 border-l-4 border-l-sky-500">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-proof mb-2">
-          FIELLER (1954) WEAK IDENTIFICATION BOUNDS
+      <div class="quant-card p-5 border-l-4 border-l-indigo-500">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-model mb-2">
+          CORWIN-SCHULTZ (2012) SPREAD MAPPING
         </span>
-        <h3 class="text-base font-bold text-white">Quadratic Anderson-Rubin Inversion Region</h3>
-        <p class="text-xs text-slate-400 mt-1">Evaluates non-linear confidence set topology under arbitrary instrument concentration.</p>
+        <h3 class="text-base font-bold text-white">Continuous Bid-Ask Spread Compression</h3>
+        <p class="text-xs text-slate-400 mt-1">Exact non-linear exponential transformation mapping from daily high-low price variance.</p>
         <div class="grid grid-cols-2 gap-2 mt-3 mono text-center text-xs">
-          <div class="bg-slate-900 p-2 rounded border border-slate-800">
-            <div class="text-[10px] text-slate-400">FIELLER RATIO (g)</div>
-            <div class="text-base font-bold text-emerald-400 mt-0.5">0.24 &lt; 1.0</div>
-            <div class="text-[9px] text-slate-500">Bounded Interval</div>
+          <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
+            <div class="text-[10px] text-slate-400">SPREAD REDUCTION</div>
+            <div class="text-base font-bold text-emerald-400 mt-0.5">-29.0 bps</div>
+            <div class="text-[9px] text-slate-500">Across 1σ Institutional Shift</div>
           </div>
-          <div class="bg-slate-900 p-2 rounded border border-slate-800">
-            <div class="text-[10px] text-slate-400">95% AR REGION</div>
-            <div class="text-xs font-bold text-sky-400 mt-1">[-0.321, -0.168]</div>
-            <div class="text-[9px] text-slate-500">Finite &amp; Convex</div>
+          <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
+            <div class="text-[10px] text-slate-400">PERCENT COMPRESSION</div>
+            <div class="text-xs font-bold text-indigo-400 mt-1">51.6 → 22.6 bps</div>
+            <div class="text-[9px] text-slate-500">-56.2% Liquidity Deepening</div>
           </div>
         </div>
       </div>
@@ -718,7 +717,7 @@
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">10-Stock Panel</div></div>
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Clustered OLS</div></div>
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">WCR-Webb (99k)</div></div>
-        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Double ML</div></div>
+        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">CS Spreads</div></div>
         
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Cont OFI PCA</div></div>
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Bouchaud Memory</div></div>

@@ -1,6 +1,6 @@
 """
 Ultimate Quantitative Apex Physics Test Suite.
-Tests Bouchaud Propagator Impact, Chernozhukov DML, Fredholm Optimal Execution, and MODWT Wavelets.
+Tests Bouchaud Propagator Impact, Fredholm Optimal Execution, and MODWT Wavelets.
 """
 import sys
 from pathlib import Path
@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 
 from src.liquidity.propagator_kernel import compute_propagator_kernel, simulate_transient_price_impact
-from src.analysis.double_machine_learning import run_double_machine_learning
 from src.liquidity.optimal_propagator_execution import solve_fredholm_optimal_execution
 from src.analysis.wavelet_multiscale import compute_modwt_wavelet_decomposition
 
@@ -30,14 +29,6 @@ def test_bouchaud_propagator_decay_properties():
     sim = simulate_transient_price_impact(execution_horizon=10.0, gamma=0.5, schedule="TWAP")
     assert sim["peak_impact_bps"] > sim["relaxed_impact_bps"], "Post-execution impact must decay."
     assert sim["decay_pct"] > 0, "Decay percentage must be strictly positive."
-
-def test_double_machine_learning_orthogonality():
-    """Verify Chernozhukov DML estimates robust negative causal elasticity after non-linear cross-fitting."""
-    dml_res = run_double_machine_learning(n_splits=3, random_state=101)
-    assert dml_res["theta_causal_elasticity"] < 0, "Causal elasticity theta must be negative."
-    assert dml_res["t_statistic"] < -2.0, "t-statistic must indicate statistical significance."
-    assert dml_res["ci_95_lower"] <= dml_res["theta_causal_elasticity"] <= dml_res["ci_95_upper"]
-    assert dml_res["is_statistically_significant"]
 
 def test_fredholm_optimal_execution_regularity():
     """Verify Fredholm integral optimal execution minimizes trading impact costs vs linear TWAP."""
