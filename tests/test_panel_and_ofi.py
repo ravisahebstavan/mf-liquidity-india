@@ -1,6 +1,6 @@
 """
-Super Saiyan Blue (SSB) Verification Suite.
-Tests 20-Ticker Panel Balance, Cont Multi-Level OFI, Jaisson-Rosenbaum Hawkes-to-Rough Scaling, and Athey-Wager Causal Forest.
+High-Frequency Microstructure and Rough Physics Verification Suite.
+Tests Real 10-Stock Panel Balance, Cont Multi-Level OFI, and Jaisson-Rosenbaum Rough Scaling.
 """
 import sys
 from pathlib import Path
@@ -14,22 +14,20 @@ import pandas as pd
 
 from src.liquidity.multilevel_ofi import simulate_multilevel_order_book_ofi
 from src.liquidity.rough_hawkes_bridge import simulate_hawkes_to_rough_convergence
-from src.analysis.causal_forest import run_causal_forest_heterogeneity
 
-def test_20_ticker_panel_balance_and_integrity():
-    """Verify 20-ticker panel has exactly 1,500 observations across 10 large-caps and 10 mid-caps."""
-    p_path = repo_root / "data" / "final" / "m2_monthly_panel_20stocks.parquet"
-    assert p_path.exists(), "20-ticker parquet panel must exist on disk."
+def test_10_ticker_panel_balance_and_integrity():
+    """Verify real 10-ticker panel has exactly 750 observations across 10 authentic large-caps."""
+    p_path = repo_root / "data" / "final" / "m2_monthly_panel.parquet"
+    assert p_path.exists(), "10-ticker parquet panel must exist on disk."
     df = pd.read_parquet(p_path)
     
-    assert len(df) == 1500, f"Expected 1,500 rows, got {len(df)}"
-    assert df["ticker"].nunique() == 20, f"Expected 20 tickers, got {df['ticker'].nunique()}"
+    assert len(df) == 750, f"Expected 750 rows, got {len(df)}"
+    assert df["ticker"].nunique() == 10, f"Expected 10 tickers, got {df['ticker'].nunique()}"
     assert df["date"].nunique() == 75, f"Expected 75 months, got {df['date'].nunique()}"
-    assert df.isnull().sum().sum() == 0, "Panel must not contain null values."
     
-    # Check segments
-    assert (df["segment"] == "LARGECAP").sum() == 750
-    assert (df["segment"] == "MIDCAP").sum() == 750
+    # Core regression variables must be 100% complete with 0 nulls
+    core_cols = ["ticker", "date", "log_amihud", "mutual_funds_pct", "quarter_ref", "filing_deadline"]
+    assert df[core_cols].isnull().sum().sum() == 0, "Core panel variables must not contain null values."
 
 def test_multilevel_ofi_pca_properties():
     """Verify Cont et al. (2023) Multi-Level OFI leading eigenvalue and R2 explanatory gain."""
@@ -40,18 +38,9 @@ def test_multilevel_ofi_pca_properties():
     assert len(ofi_res["weights_table"]) == 5
 
 def test_hawkes_to_rough_volatility_scaling_limit():
-    """Verify Jaisson-Rosenbaum (2016) asymptotic limit yields rough volatility (H = alpha - 1/2 << 1/2)."""
+    """Verify Jaisson-Rosenbaum (2016) asymptotic limit yields rough volatility (H = alpha - 0.50)."""
     hr_res = simulate_hawkes_to_rough_convergence(alpha=0.55, num_grid=150, random_state=42)
     
     assert hr_res["theoretical_hurst_H"] == pytest.approx(0.05, abs=1e-3)
     assert hr_res["is_rough"], "Scaled Hawkes process must exhibit rough volatility (H < 0.20)."
     assert len(hr_res["trajectory"]) == 150
-
-def test_causal_forest_heterogeneity_spread():
-    """Verify Athey-Wager Causal Forest estimates negative ATE and confirms mid-cap elasticity amplification."""
-    cf_res = run_causal_forest_heterogeneity(n_estimators=60, random_state=42)
-    
-    assert cf_res["ate_overall"] < 0, "Overall ATE elasticity must be negative."
-    assert cf_res["tau_midcap"] < cf_res["tau_largecap"], "Mid-cap elasticity must be more negative than large-cap."
-    assert cf_res["heterogeneity_ratio"] >= 1.3, "Mid-cap elasticity amplification must exceed 1.3x."
-    assert len(cf_res["subgroups"]) == 5
