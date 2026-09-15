@@ -29,6 +29,7 @@ def run_causal_forest_heterogeneity(
             np.random.seed(random_state)
             n = 1500
             df = pd.DataFrame({
+                "ticker": np.random.choice([f"STOCK_{i}" for i in range(20)], n),
                 "segment": np.random.choice(["LARGECAP", "MIDCAP"], n),
                 "market_cap_cr": np.random.uniform(20000, 1000000, n),
                 "volatility": np.random.uniform(0.15, 0.45, n),
