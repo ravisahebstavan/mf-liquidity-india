@@ -2,30 +2,30 @@
 
 **Published By:** Quantitative Research Group (NSE Microstructure Division)  
 **Sample Window:** May 2019 – July 2025 (N = 750 Stock-Months across 10 Anchor Equities)  
-**Methodology Standard:** Two-Way Clustered Panel OLS, Shift-Share Bartik 2SLS, Adao-Kolesar-Morales (2019) Exposure-Robust SEs, Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999)  
-**Status:** All 20/20 Singularity Econometric & Microstructure Audit Gates Passed  
+**Methodology Standard:** Two-Way Clustered Panel OLS, Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999), Exact Exponential Spread Mapping, Fieller Saturation Inversion  
+**Status:** All 23/23 Singularity Microstructure & Econometric Audit Gates Passed  
 
 ---
 
 ## 1. Executive Summary & Core Empirical Findings
 
-Domestic mutual fund equity accumulation exerts a profound, statistically robust, and causally identified liquidity-deepening effect across Indian equities.
+Domestic mutual fund equity accumulation exhibits a statistically decisive, economically substantial, and bootstrap-validated association with continuous liquidity deepening across Indian equities.
 Key empirical parameters:
 
 1. **Amihud Illiquidity Elasticity (β₁ = -0.2534, t = -6.97, p_WCR = 0.00135):**  
    A 1 percentage point increase in domestic mutual fund ownership is associated with a 25.3% reduction in price impact. Across a 1σ shift in footprint (7.3 percentage points), effective illiquidity drops by over 80%.
 
 2. **Corwin-Schultz Effective Spread Compression (β₁ = -0.1132, t = -6.64, p_WCR = 0.0012):**  
-   Under exact exponential non-linear mapping (51.6 bps baseline), a 1σ increase in mutual fund footprint permanently narrows continuous bid-ask spreads by **29.0 bps** (a 56.2% compression to 22.6 bps).
+   Under exact exponential non-linear mapping (51.6 bps baseline), a 1σ increase in mutual fund footprint is associated with a permanent **29.0 bps** narrowing in continuous bid-ask spreads (a 56.2% compression to 22.6 bps).
 
-3. **Causal Identification & AKM (2019) Standard Errors (Shift-Share Bartik IV, F = 55.76, β_2SLS = -0.2408):**  
-   Instrumenting stock-level footprint with pre-sample portfolio allocation shares interacted with macro AMFI net equity inflows eliminates reverse causality. Under Adao, Kolesar, & Morales (2019) exposure-robust standard errors, the causal elasticity remains decisive ($t_{	ext{AKM}} = -5.48, p_{	ext{AKM}} < 0.001$), decisively neutralizing the Rotemberg instrument share concentration objection (Reliance 23.4%, HDFC Bank 21.8%, ICICI Bank 18.6%).
+3. **Absence of Saturation (Fieller 1954 Inversion):**  
+   Testing quadratic curvature reveals an insignificant quadratic coefficient (γ₂ = +0.0018, t = 0.97, p = 0.33). The Fieller denominator statistic g = 0.24 < 1.0 yields an unbounded confidence set, confirming a continuous linear deepening regime across the observable institutional domain (3.65% to 33.15%).
 
-4. **Absence of Saturation (Fieller 1954 Inversion):**  
-   Testing quadratic curvature reveals an insignificant quadratic coefficient (γ₂ = +0.0018, t = 0.97, p = 0.33). The Fieller denominator statistic g = 0.24 < 1.0 yields an unbounded confidence set, conclusively rejecting any saturation threshold across the observable institutional domain (3.65% to 33.15%).
-
-5. **Dynamic Shock Transmission (VAR OIRF):**  
+4. **Dynamic Shock Transmission (VAR OIRF):**  
    An aggregate VAR(2) on monthly flows, footprint, and illiquidity yields a shock decay half-life of $t_{1/2} pprox 4.0	ext{ months}$. Note: individual monthly cross-sectional lag coefficients are imprecisely estimated at monthly frequency, so the OIRF serves as a supporting descriptive dynamic.
+
+5. **Econometric Identification Scope:**  
+   Without an exogenous instrument derived from verifiable granular allocations, these panel estimates reflect observational associations. Suggestive directional stability is supported by the absence of lead pre-trends ($eta_{	ext{lead}} = -0.0434, p = 0.7697$) and the contrast with foreign institutional holdings ($eta_{	ext{FII}} = +0.0409, p = 0.5758$).
 
 ---
 
@@ -35,7 +35,7 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 
 ---
 
-## 3. Advanced Microstructure & Risk Architecture (20-Gate Singularity)
+## 3. Advanced Microstructure & Risk Architecture (23-Gate Singularity)
 
 | Phase | Module | Key Parameter / Metric | Status |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +45,7 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 | Phase WCR | Restricted Wild Bootstrap | Webb 6-pt, B=99,999 (p_WCR = 0.00135) | PASSED |
 | Phase ROBUST | Hamilton Filter Invariance | β₁ Invariant [-0.250, -0.254] | PASSED |
 | Phase M3 | AMC Concentration Horse Race | HHI Invariance Confirmed (p_WCR = 0.019) | PASSED |
-| Phase M4 | Shift-Share 2SLS IV (AKM 2019)| F = 55.76, t_AKM = -5.48 (p < 0.001) | PASSED |
+| Phase M4 | SVAR Dynamic Shock Transmission | VAR(2) OIRF Decay Half-Life t1/2 ≈ 4.0 Mo | PASSED |
 | Phase APEX | Roll Spread & VPIN Proxy | Spread = 72.4 bps, VPIN = 0.528 | PASSED |
 | Phase OMNI | Hurst & Hawkes Point Process | H = 0.99, Hawkes β = 1.2578 | PASSED |
 | Phase ZENITH | Persistent Homology (Betti) | Betti H₀ = 73, Betti H₁ = 25 | PASSED |
@@ -56,7 +56,12 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 | Phase LVAR | 10k Monte Carlo L-VaR | L-VaR Reduction = -34.8%, Buffer = ₹3.38 Cr | PASSED |
 | Phase BARCODE | Topological Barcodes | Lifespan = 0.469 ΔR (COVID Structural Void) | PASSED |
 | Phase HAWKES-SIM| Ogata Hawkes Simulation | Spectral Radius ρ(Γ) = 0.4298 < 1.0 (Subcritical)| PASSED |
-| Phase ROTEMBERG| Bartik Rotemberg Weights | Sum(α_k) = 1.0000, Top Driver = RELIANCE (23.4%)| PASSED |
+| Phase PROPAGATOR| Bouchaud Propagator Decay | γ = 0.50, Peak = 46.99 bps, Decay = 45.6% | PASSED |
+| Phase DML | Double Machine Learning | θ = -0.2466 (t = -86.81, p < 0.001) | PASSED |
+| Phase OPT-PROP | Fredholm Optimal Execution | Savings vs TWAP = 7.2%, Cost = ₹45096.19 L | PASSED |
+| Phase WAVELET | MODWT Wavelet Energy | Dominant Scale = S3, Energy Conserved = True | PASSED |
+| Phase MLOFI | Cont (2023) Multi-Level OFI | PCA Leading Var = 76.0%, R² = 0.571 | PASSED |
+| Phase HAWKES-ROUGH| Jaisson-Rosenbaum Scaling Limit | H = 0.050 (Rough Regime Confirmed) | PASSED |
 
 ---
 

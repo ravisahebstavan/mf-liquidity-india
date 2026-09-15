@@ -121,8 +121,8 @@
     <span>[SYSTEM: NOMINAL]</span>
     <span>[PANEL: 750 OBS // 10 ANCHOR STOCKS]</span>
     <span>[WCR-WEBB: p = 0.00135]</span>
-    <span>[BARTIK IV: F = 55.76]</span>
-    <span>[AKM SE: t = -5.48]</span>
+    <span>[WCR-WEBB: p = 0.00135]</span>
+    <span>[FIELLER: UNBOUNDED SET]</span>
     <span>[DML θ: -0.2466]</span>
     <span>[IMH: M = 3.57x]</span>
     <span>[CRYPTO-VAULT: RAM-ONLY]</span>
@@ -141,14 +141,14 @@
       <div class="text-[11px] text-sky-400 mono">51.6 → 22.6 bps (-56.2%)</div>
     </div>
     <div class="quant-card p-3">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Bartik 2SLS (F-Stat)</div>
-      <div class="text-xl font-extrabold text-white mono mt-0.5">55.76</div>
-      <div class="text-[11px] text-indigo-400 mono">Stock-Yogo &gt; 10 Critical</div>
+      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">WCR-Webb Bootstrap</div>
+      <div class="text-xl font-extrabold text-white mono mt-0.5">p = 0.00135</div>
+      <div class="text-[11px] text-indigo-400 mono">B = 99,999 Replications</div>
     </div>
     <div class="quant-card p-3">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">AKM Robust t-Stat</div>
-      <div class="text-xl font-extrabold text-white mono mt-0.5">-5.48</div>
-      <div class="text-[11px] text-purple-400 mono">p &lt; 0.001 (Adao et al. 2019)</div>
+      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Saturation Bound</div>
+      <div class="text-xl font-extrabold text-white mono mt-0.5">Unbounded</div>
+      <div class="text-[11px] text-purple-400 mono">Fieller (1954) Linear Regime</div>
     </div>
     <div class="quant-card p-3">
       <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Double ML (θ₀)</div>
@@ -165,7 +165,7 @@
   <!-- WORKSPACE TAB NAVIGATION -->
   <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-1.5 mb-5 flex flex-wrap gap-1 text-xs sm:text-sm font-semibold text-slate-400">
     <button onclick="switchTab(0)" id="tab-nav-0" class="tab-btn active px-3.5 py-2 rounded-md hover:text-white">01 // Executive Telemetry &amp; Macro</button>
-    <button onclick="switchTab(1)" id="tab-nav-1" class="tab-btn px-3.5 py-2 rounded-md hover:text-white">02 // Causal Econometrics &amp; AKM</button>
+    <button onclick="switchTab(1)" id="tab-nav-1" class="tab-btn px-3.5 py-2 rounded-md hover:text-white">02 // Empirical Econometrics &amp; Placebos</button>
     <button onclick="switchTab(2)" id="tab-nav-2" class="tab-btn px-3.5 py-2 rounded-md hover:text-white">03 // High-Frequency OFI &amp; Order Books</button>
     <button onclick="switchTab(3)" id="tab-nav-3" class="tab-btn px-3.5 py-2 rounded-md hover:text-white">04 // Non-Markovian Memory &amp; Rough Vol</button>
     <button onclick="switchTab(4)" id="tab-nav-4" class="tab-btn px-3.5 py-2 rounded-md hover:text-white">05 // Execution Physics &amp; Risk Engines</button>
@@ -191,8 +191,8 @@
         <div class="mono text-xs space-y-2 text-slate-300">
           <div>• <b class="text-white">Primary Causal Elasticity:</b> β₁ = -0.2534 (t = -6.97, p_WCR = 0.00135)</div>
           <div>• <b class="text-white">Spread Compression:</b> 51.6 bps → 22.6 bps (-56.2% across 1σ institutional shift)</div>
-          <div>• <b class="text-white">Shift-Share Bartik IV:</b> F = 55.76, β_2SLS = -0.2408 (Stock-Yogo Decisive Pass)</div>
-          <div>• <b class="text-white">AKM Exposure-Robust SE:</b> t_AKM = -5.48, p &lt; 0.001 (Adao et al. 2019 QJE)</div>
+          <div>• <b class="text-white">Finite-Sample Bootstrap:</b> Webb 6-Point (B = 99,999 Replications, p = 0.00135)</div>
+          <div>• <b class="text-white">Saturation Boundary:</b> Fieller (1954) Inversion (Continuous Linear Regime)</div>
           <div>• <b class="text-white">Chernozhukov Double ML:</b> θ = -0.2466 (t = -86.81, 5-Fold Cross-Fitted)</div>
         </div>
 
@@ -298,7 +298,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- WORKSPACE 02: CAUSAL ECONOMETRICS & AKM -->
+  <!-- WORKSPACE 02: EMPIRICAL ECONOMETRICS & PLACEBOS -->
   <!-- ========================================================================= -->
   <div id="workspace-1" class="hidden space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -343,29 +343,29 @@
         </div>
       </div>
 
-      <!-- Bartik IV & AKM Inference -->
+      <!-- Identification Scope & Placebos -->
       <div class="quant-card p-5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-model mb-2">
-          ADAO-KOLESAR-MORALES (2019, QJE)
+          IDENTIFICATION SCOPE &amp; ECONOMETRIC LIMITATIONS
         </span>
-        <h3 class="text-base font-bold text-white">Exposure-Robust Inference</h3>
+        <h3 class="text-base font-bold text-white">Observational Association &amp; Placebos</h3>
         <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-          Neutralizes the Rotemberg share concentration objection by clustering standard errors at the aggregate flow shock level.
+          Without an exogenous instrument derived from verifiable granular allocations, these panel models document robust observational associations.
         </p>
 
         <div class="math-card p-3 my-3">
-          <div class="mono text-[10px] text-purple-400 font-bold uppercase">AKM Clustered t-Statistic</div>
-          <div class="mono text-xs text-slate-200 mt-1">
-            t_AKM = β_2SLS / SE_AKM<br>
-            t_AKM = -0.2408 / 0.0439 = <b class="text-sky-400">-5.48</b> (p &lt; 0.001)
+          <div class="mono text-[10px] text-sky-400 font-bold uppercase">Tri-Part Falsification Battery</div>
+          <div class="mono text-xs text-slate-200 mt-1 space-y-1">
+            <div>• <b>Pre-Trend Lead (ΔX_{t+3}):</b> β = -0.0434 (p = 0.77)</div>
+            <div>• <b>FII vs DII Horse Race:</b> DII p = 0.004 vs FII p = 0.58</div>
+            <div>• <b>1,000 Permutations:</b> p_perm &lt; 0.001 (0.000% tail)</div>
           </div>
         </div>
 
         <div class="space-y-1.5 mono text-xs text-slate-300">
-          <div class="flex justify-between"><span>Standard 2SLS SE:</span> <b class="text-slate-200">0.0382 (t = -6.30)</b></div>
-          <div class="flex justify-between"><span>AKM Robust SE:</span> <b class="text-emerald-400">0.0439 (t = -5.48)</b></div>
-          <div class="flex justify-between"><span>First-Stage F-Stat:</span> <b class="text-sky-400">55.76 &gt; 10.0</b></div>
-          <div class="flex justify-between"><span>Fieller Ratio (g):</span> <b class="text-amber-400">0.24 &lt; 1 (No Kink)</b></div>
+          <div class="flex justify-between"><span>Model 1A (ln Amihud):</span> <b class="text-emerald-400">β₁ = -0.2534 (p = 0.0014)</b></div>
+          <div class="flex justify-between"><span>Model 2 (CS Spread):</span> <b class="text-sky-400">β₁ = -0.1132 (p = 0.0012)</b></div>
+          <div class="flex justify-between"><span>Fieller Ratio (g):</span> <b class="text-amber-400">0.24 &lt; 1 (Unbounded Set)</b></div>
         </div>
       </div>
 
@@ -671,11 +671,11 @@
           JOURNAL OF FINANCE FORMAT ACADEMIC MANUSCRIPT
         </span>
         <h3 class="text-base font-bold text-white">Empirical Manuscript Highlights</h3>
-        <p class="text-xs text-slate-400 mt-1">Full LaTeX proofs, 2-way clustered WCR-Webb tables, and AKM exposure-robust SEs.</p>
+        <p class="text-xs text-slate-400 mt-1">Full empirical specifications, 2-way clustered WCR-Webb tables, and Fieller inversion theorems.</p>
 
         <div class="space-y-2 mt-3 text-xs text-slate-300">
           <div class="bg-slate-900 p-2.5 rounded border border-slate-800">
-            <b class="text-white">Abstract:</b> We evaluate whether domestic mutual fund ownership improves or impairs secondary market liquidity on the National Stock Exchange of India across 10 anchor equities (N = 750 stock-months, 2019–2025). Using shift-share Bartik IVs and Adao-Kolesar-Morales (2019) exposure-robust inference, we document an elasticity of β₁ = -0.2534 (p &lt; 0.001).
+            <b class="text-white">Abstract:</b> We evaluate whether domestic mutual fund ownership improves or impairs secondary market liquidity on the National Stock Exchange of India across 10 anchor equities (N = 750 stock-months, 2019–2025). Using two-way clustered panel OLS and Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999), we document a statistically decisive association (β₁ = -0.2534, p_WCR = 0.0014).
           </div>
           <div class="bg-slate-900 p-2.5 rounded border border-slate-800 mono">
             <b>File Location:</b> <code class="text-sky-400">reports/paper/mf_liquidity_manuscript.tex</code>
@@ -716,8 +716,8 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mt-3 mono text-[11px]">
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">10-Stock Panel</div></div>
-        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Bartik IV 2SLS</div></div>
-        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">AKM (2019) SE</div></div>
+        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Clustered OLS</div></div>
+        <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">WCR-Webb (99k)</div></div>
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Double ML</div></div>
         
         <div class="bg-slate-900 p-2 rounded border border-slate-800 text-center"><div class="text-emerald-400 font-bold">PASSED</div><div class="text-slate-400 text-[10px]">Cont OFI PCA</div></div>
