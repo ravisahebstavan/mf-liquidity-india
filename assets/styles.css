@@ -1,7 +1,7 @@
-/* SOVEREIGN QUANTITATIVE TERMINAL - BHARAT LIQUIDITY ENGINE */
+/* SOVEREIGN QUANTITATIVE TERMINAL - BHARAT LIQUIDITY DYNAMICS ENGINE */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
-/* Keep Streamlit header transparent but DO NOT hide sidebar collapse button */
+/* Header and Deployment Button Normalization */
 #MainMenu, footer, .stDeployButton {
     visibility: hidden !important;
     display: none !important;
@@ -18,87 +18,121 @@ header[data-testid="stHeader"] {
     color: #38bdf8 !important;
 }
 
-html, body, [data-testid="stAppViewContainer"] {
-    background-color: #0a0e17 !important;
+/* Global Root Container Styling */
+html, body, [data-testid="stAppViewContainer"], .main, .block-container {
+    background-color: #070a12 !important;
     background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0) !important;
     background-size: 24px 24px !important;
     color: #f8fafc !important;
-    font-family: 'Inter', -apple-system, sans-serif !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     letter-spacing: -0.01em !important;
     overflow-x: hidden !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 [data-testid="stSidebar"] {
-    background-color: #0d1322 !important;
+    background-color: #0a0f1d !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .block-container {
     max-width: 98% !important;
-    padding-top: 0.5rem !important;
+    padding-top: 0.6rem !important;
     padding-bottom: 2rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
+    padding-left: 1.2rem !important;
+    padding-right: 1.2rem !important;
 }
 
 /* Sovereign Quantitative Cards */
 .quant-card {
-    background: #111827 !important;
+    background: #0f172a !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 8px !important;
-    padding: 18px !important;
-    margin-bottom: 14px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    padding: 16px 20px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease !important;
 }
 
 .quant-card:hover {
-    border-color: rgba(56, 189, 248, 0.3) !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* Telemetry Ribbon */
+/* Telemetry Ribbon / Ticker Tape */
 .quant-ticker-tape {
-    background: #0d1322;
+    background: #0a0f1d;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 8px 16px;
+    padding: 8px 14px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.80rem;
+    font-size: 0.76rem;
     color: #38bdf8;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border-radius: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-variant-numeric: tabular-nums;
+    overflow-x: auto;
+    white-space: nowrap;
 }
 
-/* Main-Page Workspace Navigation Segmented Control */
-div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] {
-    background: #0d1322 !important;
+/* Main-Page Workspace Radio Control */
+div[data-testid="stRadio"][aria-label="ACTIVE WORKSPACE:"] {
+    background: #0a0f1d !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 8px !important;
-    padding: 6px 10px !important;
-    margin-bottom: 16px !important;
+    padding: 6px 12px !important;
+    margin-bottom: 14px !important;
 }
 
-div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] > div {
+div[data-testid="stRadio"][aria-label="ACTIVE WORKSPACE:"] > div {
     gap: 8px !important;
     flex-wrap: wrap !important;
 }
 
-/* Institutional Metrics Styling */
+/* Streamlit Tabs Customization */
+div[data-testid="stTabs"] {
+    margin-top: 4px !important;
+    margin-bottom: 12px !important;
+}
+
+button[data-baseweb="tab"] {
+    background-color: transparent !important;
+    border-radius: 6px 6px 0 0 !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    color: #94a3b8 !important;
+    padding: 8px 16px !important;
+    border-bottom: 2px solid transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+button[data-baseweb="tab"]:hover {
+    color: #f8fafc !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #38bdf8 !important;
+    border-bottom: 2px solid #38bdf8 !important;
+    background-color: rgba(56, 189, 248, 0.08) !important;
+}
+
+/* Institutional Metrics */
 [data-testid="stMetric"] {
-    background: #111827 !important;
+    background: #0f172a !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 6px !important;
-    padding: 14px 16px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
 }
 
 [data-testid="stMetricLabel"] {
     color: #94a3b8 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.74rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
@@ -108,11 +142,16 @@ div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] > div {
     color: #f8fafc !important;
     font-family: 'JetBrains Mono', monospace !important;
     font-weight: 700 !important;
-    font-size: 1.45rem !important;
+    font-size: 1.35rem !important;
     font-variant-numeric: tabular-nums !important;
 }
 
-/* Provenance Badges (Truth in Visualization) */
+[data-testid="stMetricDelta"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.72rem !important;
+}
+
+/* Truth-in-Visualization Provenance Badges */
 .provenance-pill {
     display: inline-flex;
     align-items: center;
@@ -120,66 +159,78 @@ div[data-testid="stRadio"][aria-label="QUANTITATIVE WORKSPACES:"] > div {
     padding: 3px 8px;
     border-radius: 4px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.70rem;
-    font-weight: 600;
+    font-size: 0.68rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     margin-bottom: 8px;
 }
 
 .provenance-empirical {
     background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    border: 1px solid rgba(16, 185, 129, 0.40);
     color: #34d399;
 }
 
 .provenance-model {
     background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(56, 189, 248, 0.40);
     color: #38bdf8;
 }
 
 .provenance-sim {
     background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.35);
+    border: 1px solid rgba(99, 102, 241, 0.40);
     color: #818cf8;
 }
 
-/* Status Pulse Dot */
+.provenance-physics {
+    background: rgba(192, 132, 252, 0.12);
+    border: 1px solid rgba(192, 132, 252, 0.40);
+    color: #c084fc;
+}
+
+.provenance-proof {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.40);
+    color: #fbbf24;
+}
+
+/* Status Indicator Dot */
 .status-dot-active {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background-color: #10b981;
     display: inline-block;
-    box-shadow: 0 0 8px #10b981;
+    box-shadow: 0 0 6px #10b981;
 }
 
 /* Breadcrumb Navigation */
 .quant-breadcrumb {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: #64748b;
-    margin-bottom: 8px;
-    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .quant-breadcrumb span {
     color: #38bdf8;
-    font-weight: 600;
+    font-weight: 700;
 }
 
-/* Mathematical Axiom Card */
+/* Mathematical Axiom Callout Card */
 .math-axiom-card {
-    background: #0d1322 !important;
+    background: #0a0f1d !important;
     border-left: 3px solid #38bdf8 !important;
     border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-    padding: 14px 18px !important;
+    padding: 12px 16px !important;
     border-radius: 0 6px 6px 0 !important;
-    margin: 10px 0 !important;
+    margin: 8px 0 !important;
 }
 
 /* WCAG 2.1 AAA Keyboard Focus Visible */
@@ -192,7 +243,14 @@ select:focus-visible {
     outline-offset: 2px !important;
 }
 
-/* Screen Reader Utility Class */
+pre, code {
+    font-family: 'JetBrains Mono', monospace !important;
+    background: #080d18 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+}
+
+/* Screen Reader Utility Class (WCAG 2.1 AAA) */
 .sr-only {
     position: absolute !important;
     width: 1px !important;
@@ -213,12 +271,3 @@ select:focus-visible {
     background-image: none !important;
     color: #0f172a !important;
 }
-
-.zeno-academic-theme .quant-card,
-.zeno-academic-theme [data-testid="stMetric"] {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
-    color: #0f172a !important;
-}
-
