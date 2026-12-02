@@ -1,5 +1,5 @@
 """
-Zenith Singularity Test Suite.
+Execution Microstructure, Risk, and Topology Test Suite.
 Tests Discrete L3 Limit Order Book Engine, Monte Carlo L-VaR, and Topological Barcode Homology.
 """
 import sys

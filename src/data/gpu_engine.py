@@ -3,7 +3,7 @@ Bare-Metal GPU / Tensor Acceleration Engine for High-Dimensional Econometrics.
 
 Executes Cameron-Gelbach-Miller two-way clustered covariance matrix inversions and
 Almgren-Chriss power tensors on NVIDIA CUDA hardware via CuPy / Tensor architectures.
-Seamlessly falls back to vectorized SIMD NumPy when CUDA runtime is absent.
+Automatically falls back to vectorized SIMD NumPy when CUDA runtime is absent.
 """
 import numpy as np
 from typing import Dict, Tuple

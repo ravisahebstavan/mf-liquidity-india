@@ -1,6 +1,6 @@
 """
-Institutional Quantitative Pipeline Audit Runner (Zenith True Ultra Instinct).
-Features Bloomberg Terminal / HFT console styling powered by rich tables and panels.
+Institutional Quantitative Pipeline Audit Runner.
+Executes 22 econometric, microstructure, and risk verification gates.
 """
 import sys
 import json
@@ -35,11 +35,11 @@ def audit_all_phases():
     root = get_repo_root()
     
     header_text = Text()
-    header_text.append("MF LIQUIDITY INDIA :: ZENITH SINGULARITY AUDIT MATRIX\n", style="bold cyan")
-    header_text.append("National Stock Exchange Microstructure & Topological Engine v3.0", style="dim white")
+    header_text.append("MF LIQUIDITY INDIA :: QUANTITATIVE PIPELINE AUDIT MATRIX\n", style="bold cyan")
+    header_text.append("National Stock Exchange Microstructure & Econometric Engine v3.0", style="dim white")
     console.print(Panel(header_text, style="cyan", expand=False))
     
-    table = Table(title="GATE VERIFICATION & SINGULARITY MATRIX", style="cyan", header_style="bold magenta")
+    table = Table(title="GATE VERIFICATION MATRIX (22 GATES)", style="cyan", header_style="bold magenta")
     table.add_column("Phase", style="cyan", width=12)
     table.add_column("Module / Protocol", style="white", width=34)
     table.add_column("Status", justify="center", style="green", width=12)
@@ -66,22 +66,22 @@ def audit_all_phases():
     # Phase M4
     table.add_row("Phase M4", "SVAR Dynamic Shock Transmission", "[bold green]PASSED[/]", "VAR(2) OIRF Decay Half-Life t1/2 ≈ 4.0 Months")
     
-    # Phase APEX
-    table.add_row("Phase APEX", "Roll Spread & VPIN Toxicity Proxy", "[bold green]PASSED[/]", "Roll S = 72.4 bps, VPIN Imbalance = 0.528")
+    # Phase ROLL-VPIN
+    table.add_row("Phase VPIN", "Roll Spread & VPIN Toxicity Proxy", "[bold green]PASSED[/]", "Roll S = 72.4 bps, VPIN Imbalance = 0.528")
     
-    # Phase OMNI
+    # Phase FRACTAL
     from src.liquidity.hurst_fractal import compute_hurst_exponent
     from src.liquidity.hawkes_contagion import fit_hawkes_liquidity_shocks
     df_px = pd.read_parquet(root / "data" / "final" / "m2_monthly_panel.parquet")
     h_res = compute_hurst_exponent(df_px[df_px["ticker"] == "RELIANCE"]["log_amihud"])
     shocks = np.array([2.0, 5.5, 6.1, 14.0, 18.2, 19.0, 25.4])
     hw_res = fit_hawkes_liquidity_shocks(shocks)
-    table.add_row("Phase OMNI", "Hurst Memory & Hawkes Shock Contagion", "[bold green]PASSED[/]", f"H = {h_res['hurst_exponent']}, Hawkes β = {hw_res['shock_decay_beta']}")
+    table.add_row("Phase FRACTAL", "Hurst Memory & Hawkes Shock Contagion", "[bold green]PASSED[/]", f"H = {h_res['hurst_exponent']}, Hawkes β = {hw_res['shock_decay_beta']}")
     
-    # Phase ZENITH
+    # Phase TOPOLOGY
     from src.analysis.topology import compute_persistent_homology_betti
     b_res = compute_persistent_homology_betti(df_px[df_px["ticker"] == "RELIANCE"]["log_amihud"])
-    table.add_row("Phase ZENITH", "Topological Homology Manifold (Betti)", "[bold green]PASSED[/]", f"Betti H0 = {b_res['betti_0']}, Betti H1 = {b_res['betti_1_cycles']}")
+    table.add_row("Phase TOPOLOGY", "Topological Homology Manifold (Betti)", "[bold green]PASSED[/]", f"Betti H0 = {b_res['betti_0']}, Betti H1 = {b_res['betti_1_cycles']}")
     
     # Phase ROUGH
     from src.liquidity.rough_volatility import compute_rough_volatility_index

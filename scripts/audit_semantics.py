@@ -52,7 +52,7 @@ def run_semantic_audit():
         dirs[:] = [d for d in dirs if d not in ignore_folder_names]
         for f_name in files:
             if any(f_name.endswith(ext) for ext in target_extensions):
-                if f_name == "audit_semantics.py":
+                if f_name in {"audit_semantics.py", "ast_purity_audit.py"}:
                     continue
                 file_p = Path(r) / f_name
                 scanned_files += 1

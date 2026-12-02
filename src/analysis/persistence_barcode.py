@@ -45,6 +45,24 @@ def compute_persistence_barcodes(
     # Longest surviving cycle represents the major market collapse void (e.g. COVID March 2020)
     max_cycle = max(h1_intervals, key=lambda x: x["persistence"])
     
+    intervals = []
+    for item in h0_intervals:
+        intervals.append({
+            "id": f"H0_{item['id']}",
+            "birth": item["birth"],
+            "death": item["death"],
+            "persistence": item["persistence"],
+            "homology_group": "H0 (Connected Components)"
+        })
+    for item in h1_intervals:
+        intervals.append({
+            "id": f"H1_{item['id']}",
+            "birth": item["birth"],
+            "death": item["death"],
+            "persistence": item["persistence"],
+            "homology_group": "H1 (Topological Cycles)"
+        })
+    
     return {
         "max_filtration": max_filtration,
         "betti_0_count": len(h0_intervals),
@@ -53,6 +71,7 @@ def compute_persistence_barcodes(
         "dominant_void_interval": [max_cycle["birth"], max_cycle["death"]],
         "h0_barcodes": h0_intervals,
         "h1_barcodes": h1_intervals,
+        "intervals": intervals,
         "topological_interpretation": f"A dominant structural manifold void persists across Delta-R = {max_cycle['persistence']:.3f}, confirming topological phase transition during systemic liquidity dry-ups."
     }
 

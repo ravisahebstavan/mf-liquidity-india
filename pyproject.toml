@@ -9,12 +9,13 @@ description = "Microstructure Transmission of Mutual Fund Flows & Ownership into
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
-    { name = "Quantitative Research Group", email = "research@mf-liquidity-india.internal" }
+    { name = "Quantitative Research Group" }
 ]
 dependencies = [
     "pandas>=2.0.0",
     "numpy>=1.24.0",
     "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
     "statsmodels>=0.14.0",
     "linearmodels>=6.0",
     "matplotlib>=3.7.0",
@@ -35,10 +36,11 @@ dependencies = [
     "cryptography>=41.0.0",
     "rich>=13.7.0",
     "fastapi>=0.100.0",
+    "uvicorn>=0.24.0",
     "httpx>=0.25.0",
+    "pytest>=8.0.0",
     "hypothesis>=6.80.0",
     "pydeck>=0.8.0",
-    "streamlit-lottie>=0.0.5",
     "ripser>=0.6.0",
     "bandit>=1.7.0"
 ]

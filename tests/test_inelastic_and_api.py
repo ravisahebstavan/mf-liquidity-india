@@ -1,5 +1,5 @@
 """
-Ultra Instinct Quantitative & Security Test Suite.
+Macro Microstructure, Spillover Network, and API Security Test Suite.
 Verifies Gabaix-Koijen IMH, Hasbrouck VAR Decomposition, Diebold-Yilmaz Spillovers, and API Security Headers.
 """
 import sys
@@ -86,8 +86,8 @@ def test_api_security_headers():
 
 def test_css_accessibility_rules():
     """Verify CSS file defines focus-visible and high-contrast color rules."""
-    css_path = Path(__file__).resolve().parents[1] / "assets" / "divine_ui.css"
+    css_path = Path(__file__).resolve().parents[1] / "assets" / "styles.css"
     content = css_path.read_text(encoding="utf-8")
     assert ":focus-visible" in content, "CSS must define focus-visible rings for keyboard navigation."
     assert ".sr-only" in content, "CSS must define screen-reader utility class."
-    assert ".zeno-academic-theme" in content, "CSS must define academic high-contrast theme."
+    assert ".academic-theme" in content, "CSS must define academic high-contrast theme."

@@ -1,5 +1,5 @@
 """
-Ultimate Quantitative Apex Physics Test Suite.
+Propagator Impact, Optimal Execution, and Multi-Scale Wavelets Test Suite.
 Tests Bouchaud Propagator Impact, Fredholm Optimal Execution, and MODWT Wavelets.
 """
 import sys

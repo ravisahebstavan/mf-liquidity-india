@@ -1,5 +1,5 @@
 """
-Omni-Zeno Singularity Test Suite.
+Hawkes Point Process Simulation Test Suite.
 Tests Bivariate Hawkes Ogata Thinning Simulation.
 """
 import sys

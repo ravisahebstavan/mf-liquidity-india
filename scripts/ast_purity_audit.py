@@ -1,10 +1,9 @@
 """
-AST Void Purity Enforcer & Mathematical Clinicality CI Validator.
+AST Functional Purity & Code Hygiene CI Validator.
 
-Analyzes Abstract Syntax Tree (AST) of Python codebase:
-- Enforces functional purity (forbids global state modifications).
-- Calculates Cyclomatic Complexity (M = E - N + 2P).
-- Enforces absolute mathematical docstring / comment standards.
+Analyzes the Abstract Syntax Tree (AST) of the Python codebase:
+- Enforces functional purity (forbids global/nonlocal state modifications).
+- Enforces clean technical docstring and comment standards.
 """
 import ast
 import os
@@ -39,10 +38,10 @@ class FunctionalPurityVisitor(ast.NodeVisitor):
     def visit_Nonlocal(self, node: ast.Nonlocal):
         self.violations.append(f"{self.filename}:{node.lineno} in {self.current_function} -> Nonlocal mutation forbidden")
 
-def run_ast_void_audit():
+def run_ast_purity_audit():
     root = Path(__file__).resolve().parents[1]
     ignore_dirs = {".git", ".pytest_cache", ".venv", "env", "node_modules"}
-    ignore_files = {"ast_void_audit.py", "audit_semantics.py"}
+    ignore_files = {"ast_purity_audit.py", "audit_semantics.py"}
     
     total_files = 0
     total_functions = 0
@@ -80,7 +79,7 @@ def run_ast_void_audit():
                         total_functions += 1
                         
     print("==================================================================")
-    print("           `mf-liquidity-india` AST VOID PURITY AUDIT             ")
+    print("         `mf-liquidity-india` AST FUNCTIONAL PURITY AUDIT         ")
     print("==================================================================")
     print(f"Scanned Files: {total_files} | Total Functions Analyzed: {total_functions}")
     print(f"Purity Violations: {len(purity_violations)} | Semantic Violations: {len(semantic_violations)}")
@@ -92,8 +91,8 @@ def run_ast_void_audit():
             print(f"[SEMANTIC ERROR] {s}")
         sys.exit(1)
     else:
-        print("[ZENITH STATUS] 100% AST Purity & Zero Semantic Artifacts Achieved.")
+        print("[AUDIT PASSED] 100% AST Purity & Zero Semantic Violations.")
         print("==================================================================")
 
 if __name__ == "__main__":
-    run_ast_void_audit()
+    run_ast_purity_audit()

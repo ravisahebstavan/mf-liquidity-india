@@ -1,4 +1,4 @@
-/* SOVEREIGN QUANTITATIVE TERMINAL - BHARAT LIQUIDITY DYNAMICS ENGINE */
+/* INSTITUTIONAL QUANTITATIVE MICROSTRUCTURE TERMINAL - NSE LIQUIDITY ENGINE */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 /* Header and Deployment Button Normalization */
@@ -44,7 +44,7 @@ html, body, [data-testid="stAppViewContainer"], .main, .block-container {
     padding-right: 1.2rem !important;
 }
 
-/* Sovereign Quantitative Cards */
+/* Institutional Quantitative Cards */
 .quant-card {
     background: #0f172a !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -264,9 +264,9 @@ pre, code {
 }
 
 /* Academic High-Contrast Light Theme */
-.zeno-academic-theme html,
-.zeno-academic-theme body,
-.zeno-academic-theme [data-testid="stAppViewContainer"] {
+.academic-theme html,
+.academic-theme body,
+.academic-theme [data-testid="stAppViewContainer"] {
     background-color: #f8fafc !important;
     background-image: none !important;
     color: #0f172a !important;

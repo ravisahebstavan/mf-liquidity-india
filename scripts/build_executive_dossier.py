@@ -15,7 +15,7 @@ def generate_dossier():
 **Published By:** Quantitative Research Group (NSE Microstructure Division)  
 **Sample Window:** May 2019 – July 2025 (N = 750 Stock-Months across 10 Anchor Equities)  
 **Methodology Standard:** Two-Way Clustered Panel OLS, Restricted Wild Cluster Bootstrap (WCR-Webb, B=99,999), Exact Exponential Spread Mapping, Fieller Saturation Inversion  
-**Status:** All 22/22 Singularity Microstructure & Econometric Audit Gates Passed  
+**Status:** All 22/22 Microstructure & Econometric Audit Gates Passed  
 
 ---
 
@@ -47,7 +47,7 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 
 ---
 
-## 3. Advanced Microstructure & Risk Architecture (22-Gate Singularity)
+## 3. Advanced Microstructure & Risk Architecture (22-Gate Verification)
 
 | Phase | Module | Key Parameter / Metric | Status |
 | :--- | :--- | :--- | :--- |
@@ -58,9 +58,9 @@ A critical exogenous institutional catalyst was **SEBI Circular SEBI/HO/IMD/DF3/
 | Phase ROBUST | Hamilton Filter Invariance | β₁ Invariant [-0.250, -0.254] | PASSED |
 | Phase M3 | AMC Concentration Horse Race | HHI Invariance Confirmed (p_WCR = 0.019) | PASSED |
 | Phase M4 | SVAR Dynamic Shock Transmission | VAR(2) OIRF Decay Half-Life t1/2 ≈ 4.0 Mo | PASSED |
-| Phase APEX | Roll Spread & VPIN Proxy | Spread = 72.4 bps, VPIN = 0.528 | PASSED |
-| Phase OMNI | Hurst & Hawkes Point Process | H = 0.99, Hawkes β = 1.2578 | PASSED |
-| Phase ZENITH | Persistent Homology (Betti) | Betti H₀ = 73, Betti H₁ = 25 | PASSED |
+| Phase VPIN | Roll Spread & VPIN Proxy | Spread = 72.4 bps, VPIN = 0.528 | PASSED |
+| Phase FRACTAL | Hurst & Hawkes Point Process | H = 0.99, Hawkes β = 1.2578 | PASSED |
+| Phase TOPOLOGY | Persistent Homology (Betti) | Betti H₀ = 73, Betti H₁ = 25 | PASSED |
 | Phase ROUGH | Rough Volatility Volterra Kernel | Roughness α = -0.4500 (H = 0.05) | PASSED |
 | Phase IMH | Gabaix-Koijen (2024) Multiplier | Multiplier M = 3.57x, Pressure = +14.3 bps | PASSED |
 | Phase HASBROUCK| Hasbrouck Price Impact VAR | Decay = 0.529/step, Perm Depth = 62.0% | PASSED |

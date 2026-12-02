@@ -14,7 +14,7 @@ This study evaluates the microstructure transmission of Domestic Institutional I
 1. **Institutional Liquidity Deepening:** Mutual fund equity footprint ($X_{i,t}$) exerts a statistically decisive liquidity-enhancing effect on large-cap Indian equities. A 1% increase in institutional ownership footprint is associated with a **-0.2534** reduction in log Amihud illiquidity ($t = -6.65, p < 0.001$) and a **-0.1132** reduction in log Corwin-Schultz bid-ask spreads ($t = -4.54, p < 0.001$).
 2. **Regulatory Identification & Zero Look-Ahead Bias:** Incorporating the statutory **21-day SEBI regulatory filing lag** confirms that liquidity compression is structural and observable in real-time execution regimes without look-ahead distortion.
 3. **Concentration Horse Race ($X$ vs $C$):** In nested panel regressions competing aggregate Footprint ($X$) against AMC Herfindahl-Hirschman Concentration ($HHI$), aggregate footprint remains the dominant liquidity-expanding force ($p < 0.001$), while AMC-level concentration exhibits moderate incremental pricing friction without negating overall liquidity deepening.
-4. **Microstructure Absorption Bounds:** The empirical cross-sectional mean saturation capacity threshold is **20.37%**, indicating robust absorption headroom for sustained domestic institutional inflows.
+4. **Microstructure Absorption Bounds:** Fieller (1954) inverted-Wald saturation analysis yields status **UNBOUNDED_COMPLEMENT** (quadratic curvature statistically insignificant), confirming a continuous linear liquidity-deepening regime across the observable large-cap domain ($X \le 35\%$).
 
 ---
 

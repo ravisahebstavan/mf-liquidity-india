@@ -1,6 +1,6 @@
 """
-Sovereign Quantitative Microstructure Terminal (v6.0).
-National Stock Exchange of India // Bharat Liquidity Dynamics Engine.
+Institutional Quantitative Microstructure Terminal (v6.0).
+National Stock Exchange of India // Equity Liquidity Dynamics Engine.
 
 Institutional-grade quantitative microstructure terminal implementing:
 - SEBI LODR Reg 31 10-Stock Anchor Panel (N=750, May 2019 – July 2025)
@@ -48,14 +48,13 @@ from src.liquidity.rough_hawkes_bridge import simulate_hawkes_to_rough_convergen
 
 # Streamlit Page Configuration
 st.set_page_config(
-    page_title="NSE Microstructure // Sovereign Terminal",
-    page_icon="🏛️",
+    page_title="NSE Microstructure // Quantitative Terminal",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Ingest Sovereign CSS
-css_path = ROOT / "assets" / "divine_ui.css"
+# Load Institutional CSS
+css_path = ROOT / "assets" / "styles.css"
 if css_path.exists():
     st.markdown(f"<style>{css_path.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
@@ -64,7 +63,7 @@ QUANT_PALETTE = ["#38bdf8", "#818cf8", "#c084fc", "#f43f5e", "#fb923c", "#34d399
 
 # Synchronize Workspaces
 WORKSPACES = [
-    "01 // Executive Telemetry & Sovereign Macro Overview",
+    "01 // Executive Telemetry & Macro Overview",
     "02 // Empirical Econometrics & Robust Inference",
     "03 // High-Frequency Microstructure, OFI & Order Books",
     "04 // Non-Markovian Memory, Rough Volatility & Hawkes",
@@ -121,7 +120,7 @@ with st.sidebar:
             BHARAT LIQUIDITY DYNAMICS ENGINE
         </div>
         <div style="font-size: 1.05rem; font-weight: 800; color: #f8fafc; margin-top: 2px;">
-            Sovereign Terminal
+            Quantitative Terminal
         </div>
         <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: #64748b; margin-top: 2px;">
             v6.0 // SEBI Reg 31 Large-Cap Panel
@@ -146,7 +145,7 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("""
     <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #64748b; line-height: 1.6;">
-        <div><b>System State:</b> <span style="color: #34d399;">NOMINAL (26/26 GATES)</span></div>
+        <div><b>System State:</b> <span style="color: #34d399;">NOMINAL (22/22 GATES)</span></div>
         <div><b>Sample Panel:</b> N = 750 (10 Large-Caps)</div>
         <div><b>Date Span:</b> May 2019 – Jul 2025 (75M)</div>
         <div><b>Filing Alignment:</b> 21-Day Step Gate</div>
@@ -172,7 +171,7 @@ st.markdown("""
         </div>
         <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.70rem; color: #64748b;">
             <div>DATA PROVENANCE: <span style="color: #34d399; font-weight: 700;">SEBI LODR REG 31</span></div>
-            <div>VERIFICATION AUDIT: <span style="color: #38bdf8; font-weight: 700;">26/26 PASS</span></div>
+            <div>VERIFICATION AUDIT: <span style="color: #38bdf8; font-weight: 700;">22/22 PASS</span></div>
         </div>
     </div>
 </div>
@@ -205,15 +204,15 @@ if main_selected_ws != st.session_state.current_ws:
 active_ws = st.session_state.current_ws
 
 # ==============================================================================
-# WORKSPACE 01: EXECUTIVE TELEMETRY & SOVEREIGN MACRO OVERVIEW
+# WORKSPACE 01: EXECUTIVE TELEMETRY & MACRO OVERVIEW
 # ==============================================================================
 if active_ws.startswith("01"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>01_EXECUTIVE_TELEMETRY</span></div>', unsafe_allow_html=True)
     
     t1, t2, t3 = st.tabs([
-        "🛰️ High-Dimension Attractor Topology & Telemetry",
-        "📈 Gabaix-Koijen (2024) Inelastic Macro Multiplier",
-        "🏛️ Institutional Concentration & SEBI 2017 Mandate"
+        "High-Dimension Attractor Topology & Telemetry",
+        "Gabaix-Koijen (2024) Inelastic Macro Multiplier",
+        "Institutional Concentration & SEBI 2017 Mandate"
     ])
     
     with t1:
@@ -224,7 +223,7 @@ if active_ws.startswith("01"):
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] mono font-bold provenance-empirical">
                     <span class="status-dot-active"></span> DuckDB Columnar Telemetry Engine
                 </span>
-                <h4 style="font-weight: 700; margin-top: 4px;">Sovereign Core Architectural Highlights</h4>
+                <h4 style="font-weight: 700; margin-top: 4px;">Core Architectural Highlights</h4>
                 <p style="font-size: 0.82rem; color: #94a3b8; line-height: 1.6;">
                     Evaluates the microstructure transmission of domestic mutual fund ownership
                     across 10 anchor equities on the National Stock Exchange of India (N = 750 stock-months, May 2019 – July 2025).
@@ -363,8 +362,8 @@ elif active_ws.startswith("02"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>02_EMPIRICAL_INFERENCE</span></div>', unsafe_allow_html=True)
     
     t_c1, t_c2 = st.tabs([
-        "📊 10-Stock Anchor Panel Trajectories",
-        "🛡️ Falsification Battery & Placebo Tests"
+        "10-Stock Anchor Panel Trajectories",
+        "Falsification Battery & Placebo Tests"
     ])
     
     with t_c1:
@@ -449,9 +448,9 @@ elif active_ws.startswith("03"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>03_MICROSTRUCTURE_DYNAMICS</span></div>', unsafe_allow_html=True)
     
     t_m1, t_m2, t_m3 = st.tabs([
-        "⚡ Cont et al. (2023) Multi-Level Integrated OFI",
-        "📖 L3 Order Book Depth Ladder & Dynamic Replenishment",
-        "📉 Hasbrouck VAR & Monthly Panel OIRF Dynamics"
+        "Cont et al. (2023) Multi-Level Integrated OFI",
+        "L3 Order Book Depth Ladder & Dynamic Replenishment",
+        "Hasbrouck VAR & Monthly Panel OIRF Dynamics"
     ])
     
     with t_m1:
@@ -553,9 +552,9 @@ elif active_ws.startswith("04"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>04_NON_MARKOVIAN_PHYSICS</span></div>', unsafe_allow_html=True)
     
     t_p1, t_p2, t_p3 = st.tabs([
-        "🌊 Bouchaud Power-Law Propagator Kernel",
-        "⚡ Jaisson-Rosenbaum (2016) Hawkes-to-Rough Scaling",
-        "💥 Ogata Multivariate Branching Point Process"
+        "Bouchaud Power-Law Propagator Kernel",
+        "Jaisson-Rosenbaum (2016) Hawkes-to-Rough Scaling",
+        "Ogata Multivariate Branching Point Process"
     ])
     
     with t_p1:
@@ -659,10 +658,10 @@ elif active_ws.startswith("05"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>05_EXECUTION_CONTROL_RISK</span></div>', unsafe_allow_html=True)
     
     t_e1, t_e2, t_e3, t_e4 = st.tabs([
-        "⚙️ Fredholm Integral Optimal Execution",
-        "🌊 Percival-Walden MODWT Wavelets",
-        "🕸️ Topological Barcodes & Contagion Matrix",
-        "🛡️ 10,000-Path Monte Carlo Fat-Tailed L-VaR"
+        "Fredholm Integral Optimal Execution",
+        "Percival-Walden MODWT Wavelets",
+        "Topological Barcodes & Contagion Matrix",
+        "10,000-Path Monte Carlo Fat-Tailed L-VaR"
     ])
     
     with t_e1:
@@ -734,9 +733,10 @@ elif active_ws.startswith("05"):
             bar_res = compute_persistence_barcodes(wav_series, max_filtration=2.5, num_intervals=12)
             df_bar = pd.DataFrame(bar_res["intervals"])
             
-            fig_bar = px.timeline(
-                df_bar, x_start="birth", x_end="death", y="id", color="homology_group",
-                color_discrete_map={"H0 (Connected Components)": "#38bdf8", "H1 (Topological Cycles)": "#f43f5e"}
+            fig_bar = px.bar(
+                df_bar, base="birth", x="persistence", y="id", orientation="h", color="homology_group",
+                color_discrete_map={"H0 (Connected Components)": "#38bdf8", "H1 (Topological Cycles)": "#f43f5e"},
+                labels={"id": "Feature ID", "persistence": "Persistence (Δε)"}
             )
             fig_bar.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                   xaxis_title="Filtration Parameter (ε)", yaxis_title="Feature ID", margin=dict(l=15, r=15, t=10, b=15))
@@ -777,9 +777,9 @@ elif active_ws.startswith("06"):
     st.markdown('<div class="quant-breadcrumb">NSE MICROSTRUCTURE // RESEARCH LAB // <span>06_RESEARCH_DOSSIER</span></div>', unsafe_allow_html=True)
     
     t_d1, t_d2, t_d3 = st.tabs([
-        "📄 Journal of Finance Academic Manuscript (LaTeX)",
-        "🏛️ Institutional Policy Dossier & SEBI Brief",
-        "🛡️ Sovereign 26-Gate Quantitative Audit Suite"
+        "Journal of Finance Academic Manuscript (LaTeX)",
+        "Institutional Policy Dossier & SEBI Brief",
+        "22-Gate Quantitative Audit Suite"
     ])
     
     with t_d1:
@@ -796,6 +796,7 @@ elif active_ws.startswith("06"):
                 </div>
             </div>
             """, unsafe_allow_html=True)
+            st.download_button("Download Academic Manuscript (.tex)", tex_content, "mf_liquidity_manuscript.tex", "text/x-tex")
             st.code(tex_content, language="latex")
         else:
             st.info("Academic manuscript available at reports/paper/mf_liquidity_manuscript.tex")
@@ -805,7 +806,7 @@ elif active_ws.startswith("06"):
         if dossier_path.exists():
             dossier_md = dossier_path.read_text(encoding="utf-8")
             st.markdown(dossier_md)
-            st.download_button("📥 Download Institutional Dossier (.md)", dossier_md, "NSE_Institutional_Executive_Dossier.md", "text/markdown")
+            st.download_button("Download Institutional Dossier (.md)", dossier_md, "NSE_Institutional_Executive_Dossier.md", "text/markdown")
         else:
             st.info("Institutional dossier available at reports/institutional_executive_dossier.md")
             
