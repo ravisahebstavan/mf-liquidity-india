@@ -91,3 +91,39 @@ def test_css_accessibility_rules():
     assert ":focus-visible" in content, "CSS must define focus-visible rings for keyboard navigation."
     assert ".sr-only" in content, "CSS must define screen-reader utility class."
     assert ".academic-theme" in content, "CSS must define academic high-contrast theme."
+
+
+def test_streamlit_workspace_navigation_and_math():
+    """Verify all 6 Streamlit workspaces switch cleanly via both radios with zero raw LaTeX plaintext."""
+    from streamlit.testing.v1 import AppTest
+
+    expected_breadcrumbs = [
+        "01_EXECUTIVE_TELEMETRY",
+        "02_EMPIRICAL_INFERENCE",
+        "03_MICROSTRUCTURE_DYNAMICS",
+        "04_NON_MARKOVIAN_PHYSICS",
+        "05_EXECUTION_CONTROL_RISK",
+        "06_RESEARCH_DOSSIER",
+    ]
+
+    app_path = str(Path(__file__).resolve().parents[1] / "app.py")
+    at = AppTest.from_file(app_path, default_timeout=30).run()
+    assert not at.exception, f"Initial load exception: {at.exception}"
+
+    workspaces = list(at.radio(key="main_ws_segmented_control").options)
+    assert len(workspaces) == 6
+
+    for ws, crumb in zip(workspaces, expected_breadcrumbs):
+        at.radio(key="main_ws_segmented_control").set_value(ws).run()
+        assert not at.exception, f"Exception on {ws}: {at.exception}"
+        cur = at.session_state["current_ws"]
+        assert cur == ws, f"Expected current_ws={ws}, got {cur}"
+        assert at.session_state["sidebar_ws_radio"] == ws
+        all_md = "\n".join(m.value for m in at.markdown)
+        assert crumb in all_md, f"Breadcrumb {crumb} not rendered for {ws}"
+        assert r"\(" not in all_md and r"\[" not in all_md, f"Unrendered LaTeX delimiters found in {ws}"
+
+    at.radio(key="sidebar_ws_radio").set_value(workspaces[2]).run()
+    assert not at.exception
+    assert at.session_state["current_ws"] == workspaces[2]
+    assert at.session_state["main_ws_segmented_control"] == workspaces[2]

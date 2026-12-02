@@ -71,8 +71,43 @@ WORKSPACES = [
     "06 // Academic LaTeX Manuscript & Policy Dossier"
 ]
 
-if "current_ws" not in st.session_state:
+if "current_ws" not in st.session_state or st.session_state.current_ws not in WORKSPACES:
     st.session_state.current_ws = WORKSPACES[0]
+if "sidebar_ws_radio" not in st.session_state or st.session_state.sidebar_ws_radio not in WORKSPACES:
+    st.session_state.sidebar_ws_radio = st.session_state.current_ws
+if "main_ws_segmented_control" not in st.session_state or st.session_state.main_ws_segmented_control not in WORKSPACES:
+    st.session_state.main_ws_segmented_control = st.session_state.current_ws
+
+def _sync_ws_from_sidebar():
+    selected = st.session_state["sidebar_ws_radio"]
+    st.session_state["current_ws"] = selected
+    st.session_state["main_ws_segmented_control"] = selected
+
+def _sync_ws_from_main():
+    selected = st.session_state["main_ws_segmented_control"]
+    st.session_state["current_ws"] = selected
+    st.session_state["sidebar_ws_radio"] = selected
+
+def render_math_card(title: str, paragraphs: list, accent: str = "#38bdf8", pill_html: str = "", subtitle: str = ""):
+    """Render a bordered card with native Streamlit KaTeX inline/display math."""
+    with st.container(border=True):
+        if pill_html:
+            st.markdown(pill_html, unsafe_allow_html=True)
+        st.markdown(
+            f"<div style=\"font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: {accent}; "
+            f"font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; "
+            f"border-left: 3px solid {accent}; padding-left: 8px; margin-bottom: 6px;\">{title}</div>",
+            unsafe_allow_html=True,
+        )
+        if subtitle:
+            st.markdown(f"<div style='font-size: 0.98rem; font-weight: 700; color: #f8fafc; margin-bottom: 6px;'>{subtitle}</div>", unsafe_allow_html=True)
+        for kind, content in paragraphs:
+            if kind == "latex":
+                st.latex(content)
+            elif kind == "html":
+                st.markdown(content, unsafe_allow_html=True)
+            else:
+                st.markdown(content)
 
 # Load Authentic Data Artifacts via DuckDB Engine
 final_dir = ROOT / "data" / "final"
@@ -128,15 +163,12 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
     
-    selected_sidebar_ws = st.radio(
+    st.radio(
         "QUANTITATIVE WORKSPACES:",
         WORKSPACES,
-        index=WORKSPACES.index(st.session_state.current_ws) if st.session_state.current_ws in WORKSPACES else 0,
-        key="sidebar_ws_radio"
+        key="sidebar_ws_radio",
+        on_change=_sync_ws_from_sidebar
     )
-    if selected_sidebar_ws != st.session_state.current_ws:
-        st.session_state.current_ws = selected_sidebar_ws
-        st.rerun()
 
     st.markdown("---")
     st.markdown("<div style='font-family: JetBrains Mono, monospace; font-size: 0.70rem; color: #94a3b8; font-weight: 600; text-transform: uppercase;'>ANCHOR CONSTITUENTS:</div>", unsafe_allow_html=True)
@@ -188,18 +220,14 @@ m5.metric("L-VaR Tail Cushion", "-34.8%", "10k Fat-Tailed MC Paths")
 st.markdown('<div class="quant-ticker-tape"><span>[SYSTEM: NOMINAL]</span> <span>[PANEL: 750 OBS // 10 ANCHOR STOCKS]</span> <span>[WCR-WEBB: p = 0.00135]</span> <span>[FIELLER: UNBOUNDED SET]</span> <span>[CORWIN-SCHULTZ: -29.0 bps]</span> <span>[IMH: M = 3.57x]</span> <span>[22/22 GATES: PASSED]</span></div>', unsafe_allow_html=True)
 
 # Direct Workspace Selector Bar
-main_selected_ws = st.radio(
+st.radio(
     "ACTIVE WORKSPACE:",
     WORKSPACES,
-    index=WORKSPACES.index(st.session_state.current_ws) if st.session_state.current_ws in WORKSPACES else 0,
     horizontal=True,
     label_visibility="collapsed",
-    key="main_ws_segmented_control"
+    key="main_ws_segmented_control",
+    on_change=_sync_ws_from_main
 )
-
-if main_selected_ws != st.session_state.current_ws:
-    st.session_state.current_ws = main_selected_ws
-    st.rerun()
 
 active_ws = st.session_state.current_ws
 
@@ -239,20 +267,15 @@ if active_ws.startswith("01"):
             </div>
             """, unsafe_allow_html=True)
             
-            st.markdown("""
-            <div class="math-axiom-card">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.70rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
-                    Microstructure Axiom I (Continuous Filtration & Martingale Decomposition)
-                </div>
-                <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; line-height: 1.5;">
-                    Let \((\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})\) be a filtered probability space.
-                    The observable transaction price \(P_t\) admits the canonical Doob-Meyer decomposition:
-                    \[ P_t = M_t + A_t + S_t \]
-                    where \(M_t\) is a true \(\mathcal{F}_t\)-local martingale (fundamental value), \(A_t\) is a predictable finite-variation drift (macro flow absorption),
-                    and \(S_t\) is the transient microstructure friction noise governed by limit order queue replenishment.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Microstructure Axiom I (Continuous Filtration & Martingale Decomposition)",
+                accent="#38bdf8",
+                paragraphs=[
+                    ("md", r"Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})$ be a filtered probability space. The observable transaction price $P_t$ admits the canonical Doob-Meyer decomposition:"),
+                    ("latex", r"P_t = M_t + A_t + S_t"),
+                    ("md", r"where $M_t$ is a true $\mathcal{F}_t$-local martingale (fundamental value), $A_t$ is a predictable finite-variation drift (macro flow absorption), and $S_t$ is the transient microstructure friction noise governed by limit order queue replenishment."),
+                ],
+            )
             
         with col2:
             st.markdown('<span class="provenance-pill provenance-empirical"><span class="status-dot-active"></span> 3D Takens Attractor Embedding in R³</span>', unsafe_allow_html=True)
@@ -296,19 +319,15 @@ if active_ws.startswith("01"):
             kpi2.metric("Equilibrium Price Drift", f"+{sim_res['macro_price_pressure_bps']:.1f} bps", "Float Pressure")
             kpi3.metric("Depth Expansion", f"+{sim_res['order_book_depth_expansion_pct']:.1f}%", "Queue Cushion")
             
-            st.markdown("""
-            <div class="math-axiom-card">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.70rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
-                    Macro Theory III (Inelastic Market Multiplier Derivation)
-                </div>
-                <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; line-height: 1.5;">
-                    Under the Gabaix-Koijen (2021, 2024) mandate-constrained macro-equilibrium, aggregate equity demand is inelastic (\(\epsilon_{\text{agg}} = 0.28\)).
-                    Non-discretionary retail SIP flows force mechanical programmatic accumulation:
-                    \[ \mathcal{M} = \frac{\partial \ln V_t}{\partial (\text{Inflow} / V_t)} = \frac{1}{\epsilon_{\text{agg}}} = \frac{1}{0.28} \approx 3.57\text{x} \]
-                    Every ₹1.00 of institutional equity inflow permanently expands aggregate asset valuation by ₹3.57.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Macro Theory III (Inelastic Market Multiplier Derivation)",
+                accent="#38bdf8",
+                paragraphs=[
+                    ("md", r"Under the Gabaix-Koijen (2021, 2024) mandate-constrained macro-equilibrium, aggregate equity demand is inelastic ($\epsilon_{\text{agg}} = 0.28$). Non-discretionary retail SIP flows force mechanical programmatic accumulation:"),
+                    ("latex", r"\mathcal{M} = \frac{\partial \ln V_t}{\partial (\text{Inflow} / V_t)} = \frac{1}{\epsilon_{\text{agg}}} = \frac{1}{0.28} \approx 3.57\text{x}"),
+                    ("md", "Every ₹1.00 of institutional equity inflow permanently expands aggregate asset valuation by ₹3.57."),
+                ],
+            )
             
         with col_m2:
             st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Multiplier Sensitivity Surface</span>', unsafe_allow_html=True)
@@ -337,23 +356,21 @@ if active_ws.startswith("01"):
                 st.info("AMC HHI concentration panel available in data/final/m3_hhi_panel.csv")
                 
         with col_c2:
-            st.markdown("""
-            <div class="quant-card" style="border-left: 3px solid #34d399;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #34d399; font-weight: 700; text-transform: uppercase;">
-                    Exogenous Policy Catalyst: SEBI 2017 Categorization Circular
-                </div>
-                <p style="font-size: 0.80rem; color: #cbd5e1; margin-top: 6px; line-height: 1.5;">
-                    SEBI Circular <code>SEBI/HO/IMD/DF3/CIR/P/2017/114</code> legally mandates large-cap mutual funds to allocate \(\ge 80\%\) of total assets to the Top 100 stocks.
-                    This statutory constraint converts discretionary investment flows into predictable, structural liquidity provisioning across large-cap anchor assets.
-                </p>
-                <hr style="border-color: rgba(255,255,255,0.08); margin: 10px 0;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #94a3b8; line-height: 1.6;">
-                    <div>• <b>Legal Anchor:</b> SEBI LODR Regulation 31 (Quarterly Filings)</div>
-                    <div>• <b>Execution Horizon:</b> 21-Day Statutory Lag Step Gate</div>
-                    <div>• <b>Ownership Drift:</b> Authentic 26-Quarter Unfrozen Variation</div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Exogenous Policy Catalyst: SEBI 2017 Categorization Circular",
+                accent="#34d399",
+                paragraphs=[
+                    ("md", r"SEBI Circular `SEBI/HO/IMD/DF3/CIR/P/2017/114` legally mandates large-cap mutual funds to allocate $\ge 80\%$ of total assets to the Top 100 stocks. This statutory constraint converts discretionary investment flows into predictable, structural liquidity provisioning across large-cap anchor assets."),
+                    ("html", """
+                    <hr style="border-color: rgba(255,255,255,0.08); margin: 10px 0;">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #94a3b8; line-height: 1.6;">
+                        <div>• <b>Legal Anchor:</b> SEBI LODR Regulation 31 (Quarterly Filings)</div>
+                        <div>• <b>Execution Horizon:</b> 21-Day Statutory Lag Step Gate</div>
+                        <div>• <b>Ownership Drift:</b> Authentic 26-Quarter Unfrozen Variation</div>
+                    </div>
+                    """),
+                ],
+            )
 
 # ==============================================================================
 # WORKSPACE 02: EMPIRICAL ECONOMETRICS & ROBUST INFERENCE
@@ -418,11 +435,11 @@ elif active_ws.startswith("02"):
                 </span>
                 <h4 style="font-weight: 700; margin-top: 4px;">Placebo & Pre-Trend Diagnostics</h4>
                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.8; margin-top: 6px;">
-                    <div>• <b>1. Pre-Trend Lead (ΔX_{t+3}):</b> β = -0.0434 (t = -0.29, p = 0.7697)</div>
+                    <div>• <b>1. Pre-Trend Lead (ΔX<sub>t+3</sub>):</b> β = -0.0434 (t = -0.29, p = 0.7697)</div>
                     <div style="color: #94a3b8; font-size: 0.72rem; padding-left: 10px;">↳ Future institutional flows do not predict current liquidity.</div>
-                    <div>• <b>2. FII vs DII Horse Race:</b> β_DII = -0.2354 (p = 0.004) vs β_FII = +0.0409 (p = 0.576)</div>
+                    <div>• <b>2. FII vs DII Horse Race:</b> β<sub>DII</sub> = -0.2354 (p = 0.004) vs β<sub>FII</sub> = +0.0409 (p = 0.576)</div>
                     <div style="color: #94a3b8; font-size: 0.72rem; padding-left: 10px;">↳ Isolates sticky domestic SIP absorption from volatile foreign capital.</div>
-                    <div>• <b>3. Permutation Placebo:</b> 1,000 Shuffles (p_perm < 0.001)</div>
+                    <div>• <b>3. Permutation Placebo:</b> 1,000 Shuffles (p<sub>perm</sub> &lt; 0.001)</div>
                     <div style="color: #94a3b8; font-size: 0.72rem; padding-left: 10px;">↳ True β₁ falls at 0.000% extreme tail of permutation null.</div>
                 </div>
             </div>
@@ -463,7 +480,7 @@ elif active_ws.startswith("03"):
             k1, k2, k3 = st.columns(3)
             k1.metric("Leading PC Variance", f"{ofi_res['leading_eigenvalue_pct']:.1f}%", "> 75% Critical")
             k2.metric("Top-of-Book R²", f"{ofi_res['r2_level_1_top_of_book']:.3f}", "Level 1 Only")
-            k3.metric("Integrated OFI R²", f"{ofi_res['r2_integrated_multi_level']:.3f}", f"+{ofi_res['r2_gain_pct']:.1f}% Gain")
+            k3.metric("Integrated OFI R²", f"{ofi_res['r2_integrated_multi_level']:.3f}", f"+{ofi_res['r2_explanatory_gain_pct']:.1f}% Gain")
             
             df_w = pd.DataFrame(ofi_res["weights_table"])
             fig_w = px.bar(df_w, x="level", y="pca_weight", text_auto=".3f", labels={"pca_weight": "Weight", "level": "Queue Level"})
@@ -500,21 +517,22 @@ elif active_ws.startswith("03"):
             st.plotly_chart(fig_lob, use_container_width=True)
             
         with col_l2:
-            st.markdown("""
-            <div class="quant-card">
-                <span class="provenance-pill provenance-sim"><span class="status-dot-active"></span> Queue Replenishment Dynamics</span>
-                <h4 style="font-weight: 700; margin-top: 4px;">Institutional Limit Order Placement</h4>
-                <p style="font-size: 0.80rem; color: #cbd5e1; line-height: 1.6;">
-                    Higher mutual fund footprint (\(X_{\text{MF}} = 16.8\%\)) establishes programmatic limit order replenishment at the bid/ask interfaces.
-                    When market sell orders deplete top-of-book depth, passive DII algorithm execution replenishes queues within sub-second intervals, reducing bid-ask bounce and bid-ask spread by up to 56.2%.
-                </p>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #38bdf8; margin-top: 8px;">
-                    <div>• Replenishment Rate: 1.94x / second</div>
-                    <div>• Average Effective Spread: 22.6 bps (vs 51.6 bps baseline)</div>
-                    <div>• Resilience Half-Life: 1.2 seconds</div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Queue Replenishment Dynamics",
+                subtitle="Institutional Limit Order Placement",
+                accent="#38bdf8",
+                pill_html='<span class="provenance-pill provenance-sim"><span class="status-dot-active"></span> Queue Replenishment Dynamics</span>',
+                paragraphs=[
+                    ("md", r"Higher mutual fund footprint ($X_{\text{MF}} = 16.8\%$) establishes programmatic limit order replenishment at the bid/ask interfaces. When market sell orders deplete top-of-book depth, passive DII algorithm execution replenishes queues within sub-second intervals, reducing bid-ask bounce and effective spread by up to 56.2%."),
+                    ("html", """
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #38bdf8; margin-top: 8px;">
+                        <div>• Replenishment Rate: 1.94x / second</div>
+                        <div>• Average Effective Spread: 22.6 bps (vs 51.6 bps baseline)</div>
+                        <div>• Resilience Half-Life: 1.2 seconds</div>
+                    </div>
+                    """),
+                ],
+            )
 
     with t_m3:
         col_v1, col_v2 = st.columns([1, 1])
@@ -531,7 +549,7 @@ elif active_ws.startswith("03"):
             fig3.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                 xaxis_title="Months Post-Shock", yaxis_title="Response of ln(ILIQ)", margin=dict(l=15, r=15, t=15, b=15))
             st.plotly_chart(fig3, use_container_width=True)
-            st.caption("ℹ️ Econometric Note: Aggregate VAR(2) yields a shock decay half-life of ~4.0 months. Individual cross-sectional lag coefficients are imprecisely estimated at monthly frequency, serving as a supporting descriptive dynamic.")
+            st.caption("Econometric Note: Aggregate VAR(2) yields a shock decay half-life of ~4.0 months. Individual cross-sectional lag coefficients are imprecisely estimated at monthly frequency, serving as a supporting descriptive dynamic.")
 
         with col_v2:
             st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Hasbrouck (1991) Price Impact Decomposition</span>', unsafe_allow_html=True)
@@ -567,31 +585,28 @@ elif active_ws.startswith("04"):
             
             p_kpi1, p_kpi2, p_kpi3 = st.columns(3)
             p_kpi1.metric("Peak Impact", f"{prop_sim['peak_impact_bps']:.2f} bps", "Max Drift")
-            p_kpi2.metric("Terminal Impact", f"{prop_sim['terminal_impact_bps']:.2f} bps", "Permanent")
-            p_kpi3.metric("Decay Ratio", f"{prop_sim['decay_ratio_pct']:.1f}%", "Mean Reversion")
+            p_kpi2.metric("Relaxed Impact", f"{prop_sim['relaxed_impact_bps']:.2f} bps", "Post-Trade")
+            p_kpi3.metric("Decay Ratio", f"{prop_sim['decay_pct']:.1f}%", "Mean Reversion")
             
             df_traj = pd.DataFrame(prop_sim["trajectory"])
             fig_pt = go.Figure()
-            fig_pt.add_trace(go.Scatter(x=df_traj["time_sec"], y=df_traj["price_impact_bps"], name="Price Impact (bps)", line=dict(color="#38bdf8", width=2.5)))
+            fig_pt.add_trace(go.Scatter(x=df_traj["time"], y=df_traj["impact_bps"], name="Price Impact (bps)", line=dict(color="#38bdf8", width=2.5)))
             fig_pt.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                  xaxis_title="Time (s)", yaxis_title="Price Impact (bps)", margin=dict(l=15, r=15, t=10, b=15))
             st.plotly_chart(fig_pt, use_container_width=True)
 
         with col_prop2:
-            st.markdown("""
-            <div class="math-axiom-card" style="border-left: 3px solid #c084fc;">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.70rem; color: #c084fc; font-weight: 700; text-transform: uppercase;">
-                    Bouchaud-Mézard-Potters (2004, 2009) Propagator Theorem
-                </div>
-                <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; line-height: 1.5;">
-                    Under bare linear impact, continuous order flow creates infinite arbitrage unless memory is power-law decaying:
-                    \[ G_0(t) = \frac{\Gamma_0}{(1 + t / \tau_0)^\gamma}, \quad \gamma \approx 0.50 \]
-                    The price response at time \(t\) to history \(\{v(s)\}_{s \le t}\) is given by:
-                    \[ I(t) = \int_0^t G_0(t - s) v(s) \, ds \]
-                    Resolving the infinite price response paradox and establishing sub-diffusive order-book relaxation.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Bouchaud-Mézard-Potters (2004, 2009) Propagator Theorem",
+                accent="#c084fc",
+                paragraphs=[
+                    ("md", "Under bare linear impact, continuous order flow creates infinite arbitrage unless memory is power-law decaying:"),
+                    ("latex", r"G_0(t) = \frac{\Gamma_0}{(1 + t / \tau_0)^\gamma}, \quad \gamma \approx 0.50"),
+                    ("md", r"The price response at time $t$ to history $\{v(s)\}_{s \le t}$ is given by:"),
+                    ("latex", r"I(t) = \int_0^t G_0(t - s) v(s) \, ds"),
+                    ("md", "Resolving the infinite price response paradox and establishing sub-diffusive order-book relaxation."),
+                ],
+            )
 
     with t_p2:
         col_r1, col_r2 = st.columns([1, 1])
@@ -606,23 +621,23 @@ elif active_ws.startswith("04"):
             
             df_r = pd.DataFrame(rough_res["trajectory"])
             fig_r = go.Figure()
-            fig_r.add_trace(go.Scatter(x=df_r["time_grid"], y=df_r["log_realized_vol"], name="log(Realized Vol)", line=dict(color="#c084fc", width=2.0)))
+            fig_r.add_trace(go.Scatter(x=df_r["time"], y=df_r["instantaneous_volatility"], name="Instantaneous Vol", line=dict(color="#c084fc", width=2.0)))
             fig_r.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                                xaxis_title="Time Grid", yaxis_title="log(Realized Vol)", margin=dict(l=15, r=15, t=10, b=15))
+                                xaxis_title="Time Grid", yaxis_title="Instantaneous Volatility", margin=dict(l=15, r=15, t=10, b=15))
             st.plotly_chart(fig_r, use_container_width=True)
 
         with col_r2:
-            st.markdown("""
-            <div class="quant-card">
-                <span class="provenance-pill provenance-proof"><span class="status-dot-active"></span> Asymptotic Rough Volatility Theorem</span>
-                <h4 style="font-weight: 700; margin-top: 4px;">Nearly Unstable Hawkes to Fractional Brownian Motion</h4>
-                <p style="font-size: 0.80rem; color: #cbd5e1; line-height: 1.6;">
-                    When the Hawkes branching ratio approaches criticality (\(\|\Phi\|_1 \to 1\)), the rescaled point process intensity \(\lambda_t\) converges weakly to the unique solution of a rough fractional SDE with Hurst parameter:
-                    \[ H = \alpha - \frac{1}{2} = 0.55 - 0.50 = 0.05 \ll 0.50 \]
-                    Proving that high-frequency microstructure order flow endogenously generates macroscopic rough volatility.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Asymptotic Rough Volatility Theorem",
+                subtitle="Nearly Unstable Hawkes to Fractional Brownian Motion",
+                accent="#fbbf24",
+                pill_html='<span class="provenance-pill provenance-proof"><span class="status-dot-active"></span> Asymptotic Rough Volatility Theorem</span>',
+                paragraphs=[
+                    ("md", r"When the Hawkes branching ratio approaches criticality ($\|\Phi\|_1 \to 1$), the rescaled point process intensity $\lambda_t$ converges weakly to the unique solution of a rough fractional SDE with Hurst parameter:"),
+                    ("latex", r"H = \alpha - \frac{1}{2} = 0.55 - 0.50 = 0.05 \ll 0.50"),
+                    ("md", "Proving that high-frequency microstructure order flow endogenously generates macroscopic rough volatility."),
+                ],
+            )
 
     with t_p3:
         col_h1, col_h2 = st.columns([1, 1])
@@ -645,8 +660,8 @@ elif active_ws.startswith("04"):
                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.8; margin-top: 8px;">
                     <div>• <b>Spectral Radius ρ(Γ):</b> {hawkes_sim['spectral_radius']:.4f} < 1.0</div>
                     <div>• <b>System State:</b> <span style="color: #34d399; font-weight: 700;">SUBCRITICAL & STABLE</span></div>
-                    <div>• <b>DII Events Generated:</b> {hawkes_sim['n_dii']}</div>
-                    <div>• <b>MM Quotes Replenished:</b> {hawkes_sim['n_mm']}</div>
+                    <div>• <b>DII Events Generated:</b> {hawkes_sim['total_dii_events']}</div>
+                    <div>• <b>MM Quotes Replenished:</b> {hawkes_sim['total_mm_events']}</div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -675,27 +690,24 @@ elif active_ws.startswith("05"):
             f1.metric("Execution Cost Savings", f"{fred_res['savings_vs_twap_pct']:.2f}%", "vs Linear TWAP")
             f2.metric("Institutional Cost", f"₹{fred_res['cost_optimal_lakhs']:.2f} L", "Optimal Trajectory")
             
-            df_ftraj = pd.DataFrame(fred_res["trajectory"])
+            df_ftraj = pd.DataFrame(fred_res["profile"])
             fig_f = go.Figure()
-            fig_f.add_trace(go.Scatter(x=df_ftraj["time_min"], y=df_ftraj["shares_remaining_optimal"], name="Fredholm Optimal", line=dict(color="#38bdf8", width=2.5)))
-            fig_f.add_trace(go.Scatter(x=df_ftraj["time_min"], y=df_ftraj["shares_remaining_twap"], name="Linear TWAP", line=dict(color="#64748b", width=2.0, dash="dash")))
+            fig_f.add_trace(go.Scatter(x=df_ftraj["time_min"], y=df_ftraj["optimal_speed_shares_per_sec"], name="Fredholm Optimal Speed", line=dict(color="#38bdf8", width=2.5)))
+            fig_f.add_trace(go.Scatter(x=df_ftraj["time_min"], y=df_ftraj["twap_speed_shares_per_sec"], name="Linear TWAP Speed", line=dict(color="#64748b", width=2.0, dash="dash")))
             fig_f.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                                xaxis_title="Time (Minutes)", yaxis_title="Shares Remaining", margin=dict(l=15, r=15, t=10, b=15))
+                                xaxis_title="Time (Minutes)", yaxis_title="Execution Speed (Shares/s)", margin=dict(l=15, r=15, t=10, b=15))
             st.plotly_chart(fig_f, use_container_width=True)
 
         with col_f2:
-            st.markdown("""
-            <div class="math-axiom-card">
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.70rem; color: #38bdf8; font-weight: 700; text-transform: uppercase;">
-                    Gatheral (2010) / Schied-Zhang (2017) Fredholm Solution
-                </div>
-                <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; line-height: 1.5;">
-                    Minimizing execution costs under transient power-law memory requires solving the second-kind Fredholm integral equation:
-                    \[ \int_0^T G_0(|t - s|) v(s) \, ds = \lambda, \quad \forall t \in [0, T] \]
-                    The optimal trading speed \(v^*(t)\) concentrates execution near the boundaries \(t=0\) and \(t=T\) to exploit memory relaxation, outperforming classical TWAP by 7.2%.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Gatheral (2010) / Schied-Zhang (2017) Fredholm Solution",
+                accent="#38bdf8",
+                paragraphs=[
+                    ("md", "Minimizing execution costs under transient power-law memory requires solving the second-kind Fredholm integral equation:"),
+                    ("latex", r"\int_0^T G_0(|t - s|) v(s) \, ds = \lambda, \quad \forall t \in [0, T]"),
+                    ("md", r"The optimal trading speed $v^*(t)$ concentrates execution near the boundaries $t=0$ and $t=T$ to exploit memory relaxation, outperforming classical TWAP by 7.2%."),
+                ],
+            )
 
     with t_e2:
         col_w1, col_w2 = st.columns([1, 1])
@@ -704,8 +716,8 @@ elif active_ws.startswith("05"):
             wav_series = df_panel[df_panel["ticker"] == "RELIANCE"]["log_amihud"].values if "log_amihud" in df_panel.columns else np.random.randn(75)
             wav_res = compute_modwt_wavelet_decomposition(wav_series, num_levels=3)
             
-            df_wv = pd.DataFrame(wav_res["variances_table"])
-            fig_wv = px.bar(df_wv, x="scale", y="pct_variance", text_auto=".1f", color="scale", color_discrete_sequence=QUANT_PALETTE[:4])
+            df_wv = pd.DataFrame(wav_res["table"])
+            fig_wv = px.bar(df_wv, x="scale", y="energy_pct", text_auto=".1f", color="scale", color_discrete_sequence=QUANT_PALETTE[:4])
             fig_wv.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                  xaxis_title="Dyadic Scale", yaxis_title="% of Total Variance", showlegend=False, margin=dict(l=15, r=15, t=10, b=15))
             st.plotly_chart(fig_wv, use_container_width=True)
@@ -729,7 +741,7 @@ elif active_ws.startswith("05"):
     with t_e3:
         col_top1, col_top2 = st.columns([1, 1])
         with col_top1:
-            st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Persistent Homology Barcodes (H_0 & H_1)</span>', unsafe_allow_html=True)
+            st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Persistent Homology Barcodes (H₀ &amp; H₁)</span>', unsafe_allow_html=True)
             bar_res = compute_persistence_barcodes(wav_series, max_filtration=2.5, num_intervals=12)
             df_bar = pd.DataFrame(bar_res["intervals"])
             
@@ -745,7 +757,8 @@ elif active_ws.startswith("05"):
         with col_top2:
             st.markdown('<span class="provenance-pill provenance-model"><span class="status-dot-active"></span> Diebold-Yilmaz (2012) Spillover Matrix</span>', unsafe_allow_html=True)
             spill_res = compute_liquidity_spillover_matrix(crisis_mode=False)
-            fig_heat = px.imshow(pd.DataFrame(spill_res["matrix"]), x=ANCHORS[:8], y=ANCHORS[:8], color_continuous_scale="Blues")
+            df_spill = pd.DataFrame(spill_res["matrix"])
+            fig_heat = px.imshow(df_spill, color_continuous_scale="Blues")
             fig_heat.update_layout(template="plotly_dark", height=260, paper_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=10, b=10))
             st.plotly_chart(fig_heat, use_container_width=True)
 
@@ -761,14 +774,14 @@ elif active_ws.startswith("05"):
             v2.metric("Risk Capital Saved", f"₹{mc_res['dii_risk_reduction_cr']:.2f} Cr", "Protected Equity Buffer")
             
         with col_mc2:
-            st.markdown("""
-            <div class="quant-card">
-                <h4 style="font-weight: 700;">Fat-Tailed Student-t Liquidity Risk Cushion</h4>
-                <p style="font-size: 0.80rem; color: #cbd5e1; line-height: 1.6;">
-                    Under fat-tailed distribution with degrees of freedom \(\nu = 4.2\), institutional mutual fund ownership expands order book depth and dampens extreme execution slippage during fire-sale liquidations, saving ₹3.38 Cr in risk capital per ₹1,000 Cr portfolio.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+            render_math_card(
+                title="Student-t Liquidity Risk Cushion",
+                subtitle="Fat-Tailed Student-t Liquidity Risk Cushion",
+                accent="#38bdf8",
+                paragraphs=[
+                    ("md", r"Under a fat-tailed Student-$t$ distribution with degrees of freedom $\nu = 4.2$, institutional mutual fund ownership expands order book depth and dampens extreme execution slippage during fire-sale liquidations, saving ₹3.38 Cr in risk capital per ₹1,000 Cr portfolio."),
+                ],
+            )
 
 # ==============================================================================
 # WORKSPACE 06: RESEARCH MANUSCRIPT & POLICY DOSSIER
